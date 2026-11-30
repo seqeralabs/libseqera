@@ -244,7 +244,7 @@ class Mailer {
 
     protected MimeBodyPart createAttachment(MailAttachment item) {
         final result = new MimeBodyPart()
-        if( item.file ) {
+        if( item.file != null ) {
             if( !item.file.exists() )
                 throw new MessagingException("The following attachment file does not exist: $item.file")
             result.attachFile(item.file)

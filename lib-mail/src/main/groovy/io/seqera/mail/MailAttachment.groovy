@@ -109,7 +109,7 @@ class MailAttachment implements Serializable {
         if( fileName )
             return fileName
 
-        if( file )
+        if( file != null )
             return file.getName()
 
         if( resource ) {
