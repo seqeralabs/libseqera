@@ -67,7 +67,7 @@ dependencies {
     testImplementation "org.apache.groovy:groovy:${groovyVersion}"
     testImplementation "org.apache.groovy:groovy-nio:${groovyVersion}"
     testImplementation "org.apache.groovy:groovy-test:${groovyVersion}"
-    testImplementation "cglib:cglib-nodep:3.3.0"
+    testImplementation "net.bytebuddy:byte-buddy:1.18.17"
     testImplementation "org.objenesis:objenesis:3.4"
     testImplementation "org.spockframework:spock-core:${spockVersion}"
     testImplementation "org.spockframework:spock-junit4:${spockVersion}"
