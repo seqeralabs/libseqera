@@ -57,10 +57,11 @@ A collection of reusable Java & Groovy libraries for Seqera platform components.
 
 ## Technology Stack
 
-- **Java 21** toolchain with Java 17 compatibility
-- **Groovy 4.0.24** for implementation and testing
-- **Micronaut 4.8.x** for dependency injection and runtime
-- **Spock Framework** for testing
+- **Java 25** toolchain; libraries that depend on Micronaut target Java 25, the others Java 17
+- **Groovy 5.0.8** for implementation and testing
+- **Micronaut 5.2.x** (platform 5.2.8) for dependency injection and runtime
+- **Spock Framework** 2.5 for testing
+- **Gradle 9**, run on a Java 25 JVM (the Micronaut 5 Gradle plugin requires it)
 - **Redis/Jedis** for messaging and distributed operations
 - **Testcontainers** for integration testing
 
