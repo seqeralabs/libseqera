@@ -92,13 +92,13 @@ class Mail implements Serializable {
         if( params.type )
             result.type(params.type.toString())
 
-        if( params.body )
+        if( isSet(params.body) )
             result.body(params.body)
 
-        if( params.text )
+        if( isSet(params.text) )
             result.text(params.text)
 
-        if( params.attach )
+        if( isSet(params.attach) )
             result.attach(params.attach)
 
         return result
@@ -141,6 +141,18 @@ class Mail implements Serializable {
      */
     void subject( String subject ) {
         this.subject = subject
+    }
+
+    /**
+     * Groovy truth, except that a {@link File} or {@link Path} is set whether or not the file
+     * exists. Groovy 5 makes a file true only when it exists (unless the JVM runs with
+     * {@code -Dgroovy.truth.file.exists.enabled=false}), which would silently drop a body or an
+     * attachment that names a missing file instead of failing on it.
+     */
+    private static boolean isSet( value ) {
+        if( value instanceof File || value instanceof Path )
+            return true
+        return value as boolean
     }
 
     private String stringify( value ) {
@@ -202,7 +214,7 @@ class Mail implements Serializable {
             for( def it : ((Object[])item) )
                 this.attachments.add(new MailAttachment(it))
         }
-        else if( item ) {
+        else if( isSet(item) ) {
             this.attachments.add(new MailAttachment(item))
         }
     }
