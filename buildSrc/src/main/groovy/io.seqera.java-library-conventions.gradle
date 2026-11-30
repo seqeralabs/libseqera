@@ -71,6 +71,9 @@ dependencies {
     testImplementation "org.objenesis:objenesis:3.4"
     testImplementation "org.spockframework:spock-core:${spockVersion}"
     testImplementation "org.spockframework:spock-junit4:${spockVersion}"
+    // Gradle 9 no longer puts the JUnit Platform launcher on the test runtime classpath;
+    // the version comes from the junit-bom that spock-core declares
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(Test) {
