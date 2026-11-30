@@ -17,7 +17,6 @@
 
 plugins {
     id 'io.seqera.micronaut-library-conventions'
-    id 'io.seqera.groovy-library-conventions'
     id "io.micronaut.minimal.library"
 }
 
