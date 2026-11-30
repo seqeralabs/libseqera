@@ -40,10 +40,10 @@ dependencies {
     testImplementation "io.micrometer:micrometer-core:1.15.12"
 
     // Groovy dependencies only for tests
-    testImplementation "org.apache.groovy:groovy:4.0.31"
-    testImplementation "org.apache.groovy:groovy-nio:4.0.31"
-    testImplementation "org.apache.groovy:groovy-templates:4.0.31"
-    testImplementation "org.apache.groovy:groovy-json:4.0.31"
+    testImplementation "org.apache.groovy:groovy:${groovyVersion}"
+    testImplementation "org.apache.groovy:groovy-nio:${groovyVersion}"
+    testImplementation "org.apache.groovy:groovy-templates:${groovyVersion}"
+    testImplementation "org.apache.groovy:groovy-json:${groovyVersion}"
     testImplementation project(':lib-random')
     testImplementation "io.micronaut:micronaut-inject-groovy:${micronautCoreVersion}"
     testImplementation "io.micronaut.test:micronaut-test-spock:${micronautTestVersion}"
