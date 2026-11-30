@@ -1,5 +1,10 @@
 # lib-data-count-redis changelog
 
+0.2.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
+  Micronaut 5 application. Micronaut 4 consumers stay on 0.1.0
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code)
+
 0.1.0 - 12 Feb 2026
 - Initial release
 - Implement CountStore interface for distributed counters (increment, decrement, get, clear)

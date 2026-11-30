@@ -1,5 +1,11 @@
 # lib-fixtures-redis changelog
 
+2.0.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25) and Groovy 5.0.8, targeting Java 25:
+  requires a Micronaut 5 application. Micronaut 4 / Groovy 4 consumers stay on 1.x
+- The test fixtures bring Spock 2.5-groovy-5.0 and byte-buddy (Spock 2.5 does not mock with cglib on
+  Java 21 and newer)
+
 1.1.0 - 4 Nov 2024
 - Add centralized TestRedisActivation class as Java test fixture
 

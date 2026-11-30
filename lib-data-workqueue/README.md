@@ -27,9 +27,9 @@ module [`lib-data-workqueue-redis`](../lib-data-workqueue-redis/README.md).
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-data-workqueue:2.0.0'
+    implementation 'io.seqera:lib-data-workqueue:3.0.0'
     // for the Redis-backed implementation also add:
-    // implementation 'io.seqera:lib-data-workqueue-redis:2.0.0'
+    // implementation 'io.seqera:lib-data-workqueue-redis:3.0.0'
 }
 ```
 

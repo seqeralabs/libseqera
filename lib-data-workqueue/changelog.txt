@@ -1,5 +1,9 @@
 # lib-data-workqueue changelog
 
+3.0.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
+  Micronaut 5 application. Micronaut 4 consumers stay on 2.x
+
 2.0.0 - 19 Aug 2026
 - BREAKING SPI change over the unpublished 1.0.0. This release replaces the placeholder left
   by PR #100 with the lease-based implementation that has been running in the Seqera

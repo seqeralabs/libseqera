@@ -8,7 +8,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-data-queue-redis:1.1.3'
+    implementation 'io.seqera:lib-data-queue-redis:2.0.0'
 }
 ```
 
