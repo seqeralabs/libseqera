@@ -1,5 +1,9 @@
 # lib-data-store-future-redis changelog
 
+2.0.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25) and Groovy 5.0.8, targeting Java 25:
+  requires a Micronaut 5 application. Micronaut 4 / Groovy 4 consumers stay on 1.x
+
 1.0.0 - 4 Nov 2024
 - Initial release of lib-data-store-future-redis extracted from Wave project
 - Refactor package from io.seqera.wave.service.data.future to io.seqera.data.store.future

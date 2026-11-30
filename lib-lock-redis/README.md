@@ -14,11 +14,11 @@ This module provides:
 ```gradle
 dependencies {
     // High-level API with lib-lock abstraction (recommended)
-    implementation 'io.seqera:lib-lock:1.1.0'
-    runtimeOnly 'io.seqera:lib-lock-redis:1.1.1'
+    implementation 'io.seqera:lib-lock:2.0.0'
+    runtimeOnly 'io.seqera:lib-lock-redis:2.0.0'
 
     // Or low-level API only
-    implementation 'io.seqera:lib-lock-redis:1.1.1'
+    implementation 'io.seqera:lib-lock-redis:2.0.0'
 }
 ```
 

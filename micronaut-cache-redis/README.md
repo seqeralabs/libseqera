@@ -20,7 +20,7 @@ Add the dependency to your `build.gradle`:
 
 ```groovy
 dependencies {
-    implementation 'io.seqera:micronaut-cache-redis:0.4.0'
+    implementation 'io.seqera:micronaut-cache-redis:0.5.0'
 }
 ```
 

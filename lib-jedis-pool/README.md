@@ -8,7 +8,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-jedis-pool:1.3.1'
+    implementation 'io.seqera:lib-jedis-pool:2.0.0'
 }
 ```
 
