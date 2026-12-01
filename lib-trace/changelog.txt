@@ -1,5 +1,5 @@
 # lib-trace changelog
 
-0.2.0
-- Built with Groovy 5.0.8 (still Java 17 bytecode): requires Groovy 5 at run time. Groovy 4
-  consumers stay on 0.1.0
+0.1.1
+- Rewritten in Java, with no runtime dependency on Groovy: one version serves Groovy 4 and
+  Groovy 5 consumers. Still Java 17 bytecode
