@@ -79,7 +79,7 @@ class RedisMessageQueue implements MessageQueue<String>  {
      */
     int length(String target) {
         try (Jedis conn = pool.getResource()) {
-            return (int) conn.llen(target)
+            return Math.toIntExact(conn.llen(target))
         }
     }
 }
