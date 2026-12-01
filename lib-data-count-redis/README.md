@@ -2,6 +2,18 @@
 
 Distributed counter abstraction modelled after Redis `INCRBY`/`DECRBY` commands. Provides a local (in-memory) and Redis-backed implementation, selected automatically via Micronaut conditional beans.
 
+## Installation
+
+Add this dependency to your `build.gradle`:
+
+```gradle
+dependencies {
+    implementation 'io.seqera:lib-data-count-redis:0.2.0'
+}
+```
+
+Version 0.2.0 is built against Micronaut 5. Micronaut 4 applications stay on 0.1.0.
+
 ## Usage
 
 ### 1. Configuration-driven counters
