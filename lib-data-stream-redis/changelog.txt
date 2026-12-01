@@ -1,6 +1,7 @@
 # lib-data-stream-redis changelog
 
-2.0.0
+3.0.0
+- Skips 2.0.0, which was already published by the release that was later reverted (see below)
 - Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
   Micronaut 5 application. Micronaut 4 consumers stay on 1.x
 
