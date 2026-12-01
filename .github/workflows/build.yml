@@ -56,7 +56,6 @@ jobs:
           ./gradlew check
         env:
           GRADLE_OPTS: '-Dorg.gradle.daemon=false'
-          GITHUB_TOKEN: ${{ secrets.GH_SEQERA_TOKEN }}
 
       - name: Release
         # Release only from master (protected, updated exclusively via merged PRs)
