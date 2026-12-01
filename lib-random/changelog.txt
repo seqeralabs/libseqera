@@ -1,0 +1,6 @@
+# lib-random changelog
+
+1.0.1
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code). Modules
+  that depend on lib-random, such as lib-pairing, lib-data-stream-redis and
+  lib-data-workqueue-redis, stop pulling Groovy 4 through it
