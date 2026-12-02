@@ -1,5 +1,8 @@
 # lib-docker-cli changelog
 
+1.0.1
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code)
+
 1.0.0 - 3 Jan 2025
 - Initial release
 - DockerCli: run, inspect, logs, stop, rm operations via CLI

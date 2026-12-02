@@ -1,0 +1,8 @@
+# lib-commons-io changelog
+
+1.0.1
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code). lib-mail,
+  which depends on it, stops pulling Groovy 4 through it
+
+1.0.0
+- Initial release
