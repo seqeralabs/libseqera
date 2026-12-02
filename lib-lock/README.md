@@ -6,7 +6,7 @@ Distributed locking abstraction with pluggable backends.
 
 Provides a simple API for distributed mutex locks with two implementations:
 - **LocalLockManager**: In-memory implementation for local development and testing
-- **RedisLockManager**: Redis-based implementation for production (in `lib-jedis-lock`)
+- **RedisLockManager**: Redis-based implementation for production (in `lib-lock-redis`)
 
 The correct implementation is automatically selected via Micronaut's conditional bean activation.
 
