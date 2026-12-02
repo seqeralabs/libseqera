@@ -1,5 +1,9 @@
 # lib-data-stream-redis changelog
 
+3.0.1
+- length() caps the count at Integer.MAX_VALUE instead of wrapping to a negative number when the
+  stream holds more entries (#186)
+
 3.0.0
 - Skips 2.0.0, which was already published by the release that was later reverted (see below)
 - Same API as 1.5.0: it does not include 2.0.0's lease-based consumer SPI, which lives on in

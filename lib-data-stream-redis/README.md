@@ -20,7 +20,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-data-stream-redis:3.0.0'
+    implementation 'io.seqera:lib-data-stream-redis:3.0.1'
 }
 ```
 
