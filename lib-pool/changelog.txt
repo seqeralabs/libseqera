@@ -1,5 +1,9 @@
 # lib-pool changelog
 
+2.0.1
+- Rewritten in Java (still Java 17 bytecode): no longer declares a runtime dependency on Groovy,
+  so Groovy 4 and Groovy 5 consumers can both use it. No API change
+
 2.0.0
 - Built with Groovy 5.0.8 (still Java 17 bytecode): requires Groovy 5 at run time. Groovy 4
   consumers stay on 1.x

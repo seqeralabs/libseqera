@@ -8,7 +8,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-pool:2.0.0'
+    implementation 'io.seqera:lib-pool:2.0.1'
 }
 ```
 

@@ -15,14 +15,14 @@
  *
  */
 
-package io.seqera.util.pool
+package io.seqera.util.pool;
 
-import java.lang.ref.SoftReference
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.function.Function
-import java.util.function.Supplier
+import java.lang.ref.SoftReference;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
-import groovy.transform.CompileStatic
 /**
  * Implement a simple object pool retaining objects using a {@link SoftReference}.
  *
@@ -38,14 +38,13 @@ import groovy.transform.CompileStatic
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@CompileStatic
-class SimplePool<T> {
+public class SimplePool<T> {
 
     // A thread-safe queue to hold SoftReferences to pooled objects
-    private final Queue<SoftReference<T>> pool = new ConcurrentLinkedQueue<>()
+    private final Queue<SoftReference<T>> pool = new ConcurrentLinkedQueue<>();
 
     // Factory for creating new objects
-    private final Supplier<T> factory
+    private final Supplier<T> factory;
 
     /**
      * Create a pool with the given supplier function. The supplier behave as factory
@@ -53,8 +52,8 @@ class SimplePool<T> {
      *
      * @param factory A {@link Supplier} function that creates instances of the pooled objects.
      */
-    SimplePool(Supplier<T> factory) {
-        this.factory = factory
+    public SimplePool(Supplier<T> factory) {
+        this.factory = factory;
     }
 
     /**
@@ -63,18 +62,18 @@ class SimplePool<T> {
      *
      * @return The object instance taken from the pool or a new instance when the pool is empty.
      */
-    T borrow() {
+    public T borrow() {
         // Attempt to retrieve a non-collected object from the pool
-        T result
+        T result;
         while (!pool.isEmpty()) {
-            SoftReference<T> ref = pool.poll()
-            if( ref!=null && (result=ref.get())!=null ) {
-                return result
+            SoftReference<T> ref = pool.poll();
+            if (ref != null && (result = ref.get()) != null) {
+                return result;
             }
         }
 
         // If no valid object was found, create a new one
-        return factory.get()
+        return factory.get();
     }
 
     /**
@@ -82,9 +81,9 @@ class SimplePool<T> {
      *
      * @param obj The object to be returned
      */
-    void release(T obj) {
+    public void release(T obj) {
         if (obj != null) {
-            pool.offer(new SoftReference<>(obj))
+            pool.offer(new SoftReference<>(obj));
         }
     }
 
@@ -97,13 +96,13 @@ class SimplePool<T> {
      * @param function A {@link Function} to be applied to the pooled object.
      * @return The value returned by the {@link Function} execution.
      */
-    <R> R apply(Function<T,R> function) {
-        final object = borrow()
+    public <R> R apply(Function<T, R> function) {
+        final T object = borrow();
         try {
-            return function.apply(object)
+            return function.apply(object);
         }
         finally {
-            release(object)
+            release(object);
         }
     }
 

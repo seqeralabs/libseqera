@@ -11,7 +11,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-jedis-lock:2.0.0'
+    implementation 'io.seqera:lib-jedis-lock:2.0.1'
 }
 ```
 
