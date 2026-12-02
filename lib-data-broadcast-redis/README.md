@@ -10,7 +10,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-data-broadcast-redis:0.1.0'
+    implementation 'io.seqera:lib-data-broadcast-redis:0.2.0'
 }
 ```
 

@@ -6,7 +6,7 @@ Distributed locking abstraction with pluggable backends.
 
 Provides a simple API for distributed mutex locks with two implementations:
 - **LocalLockManager**: In-memory implementation for local development and testing
-- **RedisLockManager**: Redis-based implementation for production (in `lib-jedis-lock`)
+- **RedisLockManager**: Redis-based implementation for production (in `lib-lock-redis`)
 
 The correct implementation is automatically selected via Micronaut's conditional bean activation.
 
@@ -16,10 +16,10 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-lock:1.1.0'
+    implementation 'io.seqera:lib-lock:2.0.0'
 
     // For Redis support in production:
-    runtimeOnly 'io.seqera:lib-jedis-lock:1.0.0'
+    runtimeOnly 'io.seqera:lib-lock-redis:2.0.0'
 }
 ```
 

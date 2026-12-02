@@ -8,7 +8,7 @@ Add this dependency to your `build.gradle`:
 
 ```gradle
 dependencies {
-    testImplementation 'io.seqera:lib-fixtures-redis:1.0.0'
+    testImplementation 'io.seqera:lib-fixtures-redis:2.0.0'
 }
 ```
 

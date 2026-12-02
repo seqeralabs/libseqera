@@ -26,7 +26,7 @@ It exposes
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-data-workqueue-redis:2.0.0'
+    implementation 'io.seqera:lib-data-workqueue-redis:3.0.0'
 }
 ```
 

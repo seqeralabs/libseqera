@@ -1,5 +1,10 @@
 # lib-crypto changelog
 
+1.1.1
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code). Modules
+  that depend on lib-crypto, such as lib-pairing and micronaut-cache-redis, stop pulling
+  Groovy 4 through it
+
 1.1.0
 - Convert all source files from Groovy to Java (tests remain Groovy/Spock)
 - Add static encrypt(SecretKeySpec, byte[]) and decrypt(SecretKeySpec, Sealed) methods to CryptoHelper

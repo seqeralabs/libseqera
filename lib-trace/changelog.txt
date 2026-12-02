@@ -1,0 +1,5 @@
+# lib-trace changelog
+
+0.1.1
+- Rewritten in Java, with no runtime dependency on Groovy: one version serves Groovy 4 and
+  Groovy 5 consumers. Still Java 17 bytecode

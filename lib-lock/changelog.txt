@@ -1,5 +1,10 @@
 # lib-lock changelog
 
+2.0.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
+  Micronaut 5 application. Micronaut 4 consumers stay on 1.x
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code)
+
 1.1.0
 - Add `watchdogEnabled` configuration property to LockConfig (default: true)
 

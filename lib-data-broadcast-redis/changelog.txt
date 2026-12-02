@@ -1,5 +1,9 @@
 # lib-data-broadcast-redis changelog
 
+0.2.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
+  Micronaut 5 application. Micronaut 4 consumers stay on 0.1.0
+
 0.1.0 - 06 Apr 2026
 - Initial release
 - EventBroadcast<T> interface with pub/sub semantics and replay support

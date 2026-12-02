@@ -1,0 +1,5 @@
+# lib-jedis-lock changelog
+
+2.0.0
+- Built with Groovy 5.0.8 (still Java 17 bytecode): requires Groovy 5 at run time. Groovy 4
+  consumers stay on 1.x

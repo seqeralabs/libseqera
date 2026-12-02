@@ -1,5 +1,11 @@
 # micronaut-cache-redis changelog
 
+0.5.0
+- Built against Micronaut 5 (platform 5.2.8, core 5.2.25), targeting Java 25: requires a
+  Micronaut 5 application. Micronaut 4 consumers stay on 0.4.0
+- micronaut-cache-core 4.3.1 -> 6.1.1
+- No longer declares a runtime dependency on Groovy (the module has no Groovy code)
+
 0.4.0
 - Add `ListableCache`, the key-listing capability Micronaut's `SyncCache` lacks: `keys()` returns the
   keys a cache holds, without the cache-name prefix

@@ -9,6 +9,9 @@
 > PROCESSING mark (`markProcessing()`), rejection-safe in-flight counting (`submitCounted()`),
 > and a wait-once `close()`.
 >
+> **2.0.0 is the same queue built for Micronaut 5**, on top of `lib-data-workqueue` 3.0.0.
+> Micronaut 4 consumers stay on 1.x.
+>
 > **This is a breaking change over 0.4.0**, whose `CommandServiceImpl` dispatched
 > synchronously on `lib-data-stream-redis` with no lease. `CommandQueue` now extends
 > `AbstractWorkQueue<CommandMsg>`; `queueName()` (was `streamName()`) still returns
@@ -32,7 +35,7 @@
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-cmd-queue-redis:1.0.0'
+    implementation 'io.seqera:lib-cmd-queue-redis:2.0.0'
 }
 ```
 
