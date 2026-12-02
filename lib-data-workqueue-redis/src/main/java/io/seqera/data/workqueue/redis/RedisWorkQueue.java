@@ -619,7 +619,8 @@ public class RedisWorkQueue implements WorkQueue<String> {
     @Override
     public int length(String queueId) {
         try (Jedis jedis = pool.getResource()) {
-            return (int) jedis.xlen(queueId);
+            // saturate rather than wrap: a stream longer than Integer.MAX_VALUE must not read as negative
+            return Math.clamp(jedis.xlen(queueId), 0, Integer.MAX_VALUE);
         }
     }
 

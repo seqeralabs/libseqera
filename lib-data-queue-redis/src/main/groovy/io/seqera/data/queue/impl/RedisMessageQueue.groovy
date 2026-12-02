@@ -79,7 +79,8 @@ class RedisMessageQueue implements MessageQueue<String>  {
      */
     int length(String target) {
         try (Jedis conn = pool.getResource()) {
-            return (int) conn.llen(target)
+            // saturate rather than wrap: a list longer than Integer.MAX_VALUE must not read as negative
+            return Math.clamp(conn.llen(target), 0, Integer.MAX_VALUE)
         }
     }
 }

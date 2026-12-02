@@ -272,7 +272,8 @@ public class RedisMessageStream implements MessageStream<String> {
     @Override
     public int length(String streamId) {
         try (Jedis jedis = pool.getResource()) {
-            return (int) jedis.xlen(streamId);
+            // saturate rather than wrap: a stream longer than Integer.MAX_VALUE must not read as negative
+            return Math.clamp(jedis.xlen(streamId), 0, Integer.MAX_VALUE);
         }
     }
 }
