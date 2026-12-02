@@ -15,9 +15,9 @@
  *
  */
 
-package io.seqera.util.trace
+package io.seqera.util.trace;
 
-import groovy.transform.CompileStatic
+import java.util.UUID;
 
 /**
  * Implements a bare minimal trace context helper class
@@ -25,8 +25,7 @@ import groovy.transform.CompileStatic
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@CompileStatic
-class TraceUtils {
+public class TraceUtils {
 
     /**
      * Generates a random {@code traceparent} string to be used for tracing purposes
@@ -35,10 +34,10 @@ class TraceUtils {
      *
      * @return A string matching the regexp {@code 00-[a-f0-9]{32}-[a-f0-9]{16}-01}
      */
-    static String rndTrace() {
-        final traceId = UUID.randomUUID().toString().replace("-", "").substring(0, 32)
-        final spanId = UUID.randomUUID().toString().replace("-", "").substring(0, 16)
-        return String.format("00-%s-%s-01", traceId, spanId)
+    public static String rndTrace() {
+        final String traceId = UUID.randomUUID().toString().replace("-", "").substring(0, 32);
+        final String spanId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        return String.format("00-%s-%s-01", traceId, spanId);
     }
 
 }
