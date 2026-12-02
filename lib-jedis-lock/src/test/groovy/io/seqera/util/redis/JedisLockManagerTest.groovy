@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeoutException
 
+import redis.clients.jedis.Jedis
 import redis.clients.jedis.JedisPool
 import spock.lang.Shared
 import spock.lang.Specification
@@ -174,5 +175,41 @@ class JedisLockManagerTest extends Specification implements BaseRedisTest {
         lock2?.release()
         conn1?.close()
         conn2?.close()
+    }
+
+    def 'should reject a null connection' () {
+        when:
+        new JedisLockManager(null)
+        then:
+        def e = thrown(IllegalArgumentException)
+        e.message == 'Jedis connection cannot be null'
+    }
+
+    def 'should reject a null or zero lock auto-expire duration' () {
+        given:
+        def manager = new JedisLockManager(Mock(Jedis))
+
+        when:
+        manager.withLockAutoExpireDuration(DURATION)
+        then:
+        def e = thrown(IllegalArgumentException)
+        e.message == 'Lock auto-expire duration cannot be null or zero'
+
+        where:
+        DURATION << [null, Duration.ZERO]
+    }
+
+    def 'should reject a null or zero acquire retry interval' () {
+        given:
+        def manager = new JedisLockManager(Mock(Jedis))
+
+        when:
+        manager.withAcquireRetryInterval(DURATION)
+        then:
+        def e = thrown(IllegalArgumentException)
+        e.message == 'Acquire retry interval cannot be null or zero'
+
+        where:
+        DURATION << [null, Duration.ZERO]
     }
 }
