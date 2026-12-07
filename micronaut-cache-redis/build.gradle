@@ -41,7 +41,7 @@ dependencies {
     implementation "io.micronaut:micronaut-core:${micronautCoreVersion}"
 
     // JSpecify annotations
-    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'org.jspecify:jspecify:1.0.1'
 
     // Caffeine: optional, only to list the keys of a Micronaut Caffeine cache (ListableCache.of)
     compileOnly 'com.github.ben-manes.caffeine:caffeine:3.1.8'
