@@ -17,6 +17,7 @@
 
 package io.seqera.util.net;
 
+import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
@@ -135,6 +136,12 @@ public final class SsrfValidator {
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
+        // The wildcard address (e.g. "0", "0.0.0.0", "::") connects to the local host
+        if (address.isAnyLocalAddress()) {
+            log.debug("SSRF validation rejected wildcard address: {}", ip);
+            throw new SsrfValidationException("Invalid registry hostname");
+        }
+
         if (address.isLoopbackAddress()) {
             log.debug("SSRF validation rejected loopback address: {}", ip);
             throw new SsrfValidationException("Invalid registry hostname");
@@ -150,6 +157,12 @@ public final class SsrfValidator {
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
+        // Shared address space 100.64.0.0/10 (RFC 6598): carrier-grade NAT, pod networks, some cloud metadata services
+        if (isSharedAddressSpace(address)) {
+            log.debug("SSRF validation rejected shared address space IP: {}", ip);
+            throw new SsrfValidationException("Invalid registry hostname");
+        }
+
         // Check for IPv6 unique local addresses (fc00::/7)
         if (address instanceof Inet6Address) {
             final byte[] bytes = address.getAddress();
@@ -158,5 +171,13 @@ public final class SsrfValidator {
                 throw new SsrfValidationException("Invalid registry hostname");
             }
         }
+    }
+
+    private static boolean isSharedAddressSpace(InetAddress address) {
+        if (!(address instanceof Inet4Address)) {
+            return false;
+        }
+        final byte[] bytes = address.getAddress();
+        return (bytes[0] & 0xff) == 100 && (bytes[1] & 0xc0) == 64;
     }
 }

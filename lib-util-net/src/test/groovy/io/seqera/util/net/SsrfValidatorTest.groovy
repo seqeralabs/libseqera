@@ -89,6 +89,58 @@ class SsrfValidatorTest extends Specification {
         ]
     }
 
+    @Unroll
+    def 'should reject the wildcard address: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        def e = thrown(SsrfValidationException)
+        e.message == 'Invalid registry hostname'
+
+        where:
+        host << [
+            '0',
+            '0.0',
+            '0:8080',
+            '::',
+            '[::]:5000',
+        ]
+    }
+
+    @Unroll
+    def 'should reject the shared address space 100.64.0.0/10: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        def e = thrown(SsrfValidationException)
+        e.message == 'Invalid registry hostname'
+
+        where:
+        host << [
+            '100.64.0.0',
+            '100.64.0.1',
+            '100.100.100.200',  // Alibaba Cloud metadata service
+            '100.127.255.255',
+        ]
+    }
+
+    @Unroll
+    def 'should accept the addresses next to the shared address space: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        noExceptionThrown()
+
+        where:
+        host << [
+            '100.63.255.255',
+            '100.128.0.0',
+        ]
+    }
+
     def 'should reject null or empty inputs'() {
         when:
         SsrfValidator.validateHost(null)
