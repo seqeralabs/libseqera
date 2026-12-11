@@ -23,7 +23,9 @@ import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.UnknownHostException;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -47,6 +49,22 @@ public final class SsrfValidator {
         "169.254.169.254",  // AWS metadata service- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html
         "169.254.170.2",    // AWS ECS metadata service - https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
         "fd00:ec2::254"     // AWS IMDSv2 IPv6 - https://aws.amazon.com/blogs/aws/amazon-ec2-instance-metadata-service-imdsv2-by-default/
+    );
+
+    // Special-purpose IPv4 ranges that the InetAddress checks (loopback, link-local, site-local) miss.
+    // No public registry lives in them, but clouds let internal hosts use them: GCP accepts all but
+    // 0.0.0.0/8 as VPC subnet ranges (https://docs.cloud.google.com/vpc/docs/subnets), and AWS accepts
+    // 100.64.0.0/10 and 198.19.0.0/16 as VPC CIDRs
+    private static final List<Ipv4Range> SPECIAL_PURPOSE_IPV4_RANGES = List.of(
+        Ipv4Range.of("this network", "0.0.0.0/8"),                 // RFC 1122; some kernels route it to the local host
+        Ipv4Range.of("shared address space", "100.64.0.0/10"),     // RFC 6598; carrier-grade NAT, pod networks, Alibaba Cloud metadata
+        Ipv4Range.of("IETF protocol assignments", "192.0.0.0/24"), // RFC 6890
+        Ipv4Range.of("documentation", "192.0.2.0/24"),             // RFC 5737
+        Ipv4Range.of("6to4 relay anycast", "192.88.99.0/24"),      // RFC 7526, deprecated
+        Ipv4Range.of("benchmarking", "198.18.0.0/15"),             // RFC 2544
+        Ipv4Range.of("documentation", "198.51.100.0/24"),          // RFC 5737
+        Ipv4Range.of("documentation", "203.0.113.0/24"),           // RFC 5737
+        Ipv4Range.of("reserved", "240.0.0.0/4")                    // RFC 1112, includes the broadcast address
     );
 
     // IPv6 prefixes whose address embeds an IPv4 address. Java already turns IPv4-mapped
@@ -150,12 +168,6 @@ public final class SsrfValidator {
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
-        // "This network" 0.0.0.0/8 (RFC 1122): some kernels route it to the local host
-        if (isThisNetwork(address)) {
-            log.debug("SSRF validation rejected 'this network' IP: {}", ip);
-            throw new SsrfValidationException("Invalid registry hostname");
-        }
-
         if (address.isLoopbackAddress()) {
             log.debug("SSRF validation rejected loopback address: {}", ip);
             throw new SsrfValidationException("Invalid registry hostname");
@@ -171,9 +183,9 @@ public final class SsrfValidator {
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
-        // Shared address space 100.64.0.0/10 (RFC 6598): carrier-grade NAT, pod networks, some cloud metadata services
-        if (isSharedAddressSpace(address)) {
-            log.debug("SSRF validation rejected shared address space IP: {}", ip);
+        final Optional<Ipv4Range> specialPurposeRange = specialPurposeIpv4Range(address);
+        if (specialPurposeRange.isPresent()) {
+            log.debug("SSRF validation rejected {} IP: {}", specialPurposeRange.get().name(), ip);
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
@@ -218,15 +230,45 @@ public final class SsrfValidator {
         }
     }
 
-    private static boolean isThisNetwork(InetAddress address) {
-        return address instanceof Inet4Address && address.getAddress()[0] == 0;
+    private static Optional<Ipv4Range> specialPurposeIpv4Range(InetAddress address) {
+        if (!(address instanceof Inet4Address)) {
+            return Optional.empty();
+        }
+        final int ip = ByteBuffer.wrap(address.getAddress()).getInt();
+        return SPECIAL_PURPOSE_IPV4_RANGES.stream().filter(range -> range.contains(ip)).findFirst();
     }
 
-    private static boolean isSharedAddressSpace(InetAddress address) {
-        if (!(address instanceof Inet4Address)) {
-            return false;
+    private record Ipv4Range(String name, int network, int mask) {
+
+        static Ipv4Range of(String name, String cidr) {
+            final String[] parts = cidr.split("/");
+            final int prefixLength = Integer.parseInt(parts[1]);
+            if (prefixLength < 1 || prefixLength > 32) {
+                throw new IllegalArgumentException("Invalid IPv4 prefix length in " + cidr);
+            }
+            final int mask = -1 << (32 - prefixLength);
+            final int network = ByteBuffer.wrap(ipv4Literal(parts[0]).getAddress()).getInt();
+            if ((network & mask) != network) {
+                throw new IllegalArgumentException("IPv4 range has host bits set: " + cidr);
+            }
+            return new Ipv4Range(name, network, mask);
         }
-        final byte[] bytes = address.getAddress();
-        return (bytes[0] & 0xff) == 100 && (bytes[1] & 0xc0) == 64;
+
+        boolean contains(int ip) {
+            return (ip & mask) == network;
+        }
+
+        private static InetAddress ipv4Literal(String literal) {
+            try {
+                final InetAddress address = InetAddress.getByName(literal);  // a literal, so no DNS lookup
+                if (!(address instanceof Inet4Address)) {
+                    throw new IllegalArgumentException("Not an IPv4 literal: " + literal);
+                }
+                return address;
+            }
+            catch (UnknownHostException e) {
+                throw new IllegalArgumentException("Not an IPv4 literal: " + literal, e);
+            }
+        }
     }
 }

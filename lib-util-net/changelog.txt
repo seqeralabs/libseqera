@@ -4,6 +4,7 @@
 - SsrfValidator rejects the wildcard address (e.g. `0`, `0.0`, `::`), which connects to the local host, and the shared address space 100.64.0.0/10 (RFC 6598) [COMP-3220]
 - SsrfValidator rejects the whole "this network" range 0.0.0.0/8 (RFC 1122), and every form of the wildcard address gets the same `Invalid registry hostname` message [COMP-3220]
 - SsrfValidator checks the IPv4 address embedded in IPv4-compatible (::/96), NAT64 (64:ff9b::/96) and 6to4 (2002::/16) IPv6 addresses, so e.g. `::10.0.0.1` or `64:ff9b::6464:64c8` (100.100.100.200) are rejected [COMP-3220]
+- SsrfValidator rejects the other special-purpose IPv4 ranges that clouds accept as VPC subnet ranges: 192.0.0.0/24, 192.0.2.0/24, 192.88.99.0/24, 198.18.0.0/15, 198.51.100.0/24, 203.0.113.0/24 and 240.0.0.0/4 [COMP-3220]
 
 0.2.0
 - Add ProxyConfig: resolve an HTTP/HTTPS forward (egress) proxy - including an authenticating one - from a proxy URI or the HTTP_PROXY/HTTPS_PROXY/NO_PROXY environment variables, exposed as a java.net ProxySelector and proxy-scoped Authenticator (parsing and no-proxy semantics mirror Nextflow's nextflow.util.ProxyConfig)
