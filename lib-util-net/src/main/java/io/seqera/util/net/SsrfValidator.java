@@ -23,6 +23,8 @@ import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.UnknownHostException;
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -46,6 +48,13 @@ public final class SsrfValidator {
         "169.254.170.2",    // AWS ECS metadata service - https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
         "fd00:ec2::254"     // AWS IMDSv2 IPv6 - https://aws.amazon.com/blogs/aws/amazon-ec2-instance-metadata-service-imdsv2-by-default/
     );
+
+    // IPv6 prefixes whose address embeds an IPv4 address. Java already turns IPv4-mapped
+    // addresses (::ffff:a.b.c.d) into an Inet4Address, so they need no prefix here.
+    private static final byte[] IPV4_COMPATIBLE_PREFIX = new byte[12];  // ::a.b.c.d (RFC 4291, deprecated)
+    private static final byte[] NAT64_PREFIX = {0x00, 0x64, (byte) 0xff, (byte) 0x9b, 0, 0, 0, 0, 0, 0, 0, 0};  // 64:ff9b::/96 (RFC 6052)
+    private static final byte[] SIX_TO_FOUR_PREFIX = {0x20, 0x02};  // 2002::/16 (RFC 3056)
+    private static final int IPV4_LENGTH = 4;
 
     // Localhost variations that should be rejected before DNS resolution
     private static final Set<String> LOCALHOST_NAMES = Set.of(
@@ -175,6 +184,37 @@ public final class SsrfValidator {
                 log.debug("SSRF validation rejected IPv6 unique local address: {}", ip);
                 throw new SsrfValidationException("Invalid registry hostname");
             }
+        }
+
+        // An IPv6 address embedding an internal IPv4 address reaches that IPv4 address
+        embeddedIpv4Address(address).ifPresent(SsrfValidator::validateIpAddress);
+    }
+
+    private static Optional<InetAddress> embeddedIpv4Address(InetAddress address) {
+        if (!(address instanceof Inet6Address)) {
+            return Optional.empty();
+        }
+        final byte[] bytes = address.getAddress();
+        if (hasPrefix(bytes, IPV4_COMPATIBLE_PREFIX) || hasPrefix(bytes, NAT64_PREFIX)) {
+            return Optional.of(ipv4At(bytes, 12));
+        }
+        if (hasPrefix(bytes, SIX_TO_FOUR_PREFIX)) {
+            return Optional.of(ipv4At(bytes, SIX_TO_FOUR_PREFIX.length));
+        }
+        return Optional.empty();
+    }
+
+    private static boolean hasPrefix(byte[] bytes, byte[] prefix) {
+        return Arrays.equals(bytes, 0, prefix.length, prefix, 0, prefix.length);
+    }
+
+    private static InetAddress ipv4At(byte[] bytes, int offset) {
+        try {
+            return InetAddress.getByAddress(Arrays.copyOfRange(bytes, offset, offset + IPV4_LENGTH));
+        }
+        catch (UnknownHostException e) {
+            // Unreachable: getByAddress only throws for an address that is not 4 or 16 bytes long
+            throw new IllegalStateException("Invalid embedded IPv4 address", e);
         }
     }
 

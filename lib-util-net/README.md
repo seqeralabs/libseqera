@@ -34,7 +34,9 @@ when the host:
 
 - is a localhost variant (`localhost`, `localhost.localdomain`, `::1`, …)
 - resolves to a wildcard (`0`, `0.0.0.0`, `::`), "this network" (`0.0.0.0/8`), loopback,
-  link-local, site-local (private), shared (`100.64.0.0/10`) or IPv6 unique-local address
+  link-local, site-local (private), shared (`100.64.0.0/10`) or IPv6 unique-local address,
+  including an IPv6 address that embeds one of those IPv4 addresses (IPv4-mapped `::ffff:0:0/96`,
+  IPv4-compatible `::/96`, NAT64 `64:ff9b::/96`, 6to4 `2002::/16`)
 - resolves to a cloud metadata service IP (AWS `169.254.169.254`, ECS `169.254.170.2`, IMDSv2 IPv6)
 - cannot be resolved (fail closed)
 

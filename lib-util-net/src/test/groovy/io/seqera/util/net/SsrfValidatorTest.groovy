@@ -161,6 +161,46 @@ class SsrfValidatorTest extends Specification {
         ]
     }
 
+    @Unroll
+    def 'should reject IPv6 addresses embedding an internal IPv4 address: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        def e = thrown(SsrfValidationException)
+        e.message == 'Invalid registry hostname'
+
+        where:
+        host << [
+            '::10.0.0.1',               // IPv4-compatible
+            '[::127.0.0.1]:5000',
+            '::100.64.0.1',
+            '64:ff9b::6464:64c8',       // NAT64 of 100.100.100.200
+            '64:ff9b::a9fe:a9fe',       // NAT64 of 169.254.169.254
+            '64:ff9b::7f00:1',          // NAT64 of 127.0.0.1
+            '2002:6464:64c8::1',        // 6to4 of 100.100.100.200
+            '[2002:c0a8:101::1]:5000',  // 6to4 of 192.168.1.1
+            '2002:0:1::1',              // 6to4 of 0.0.0.1
+        ]
+    }
+
+    @Unroll
+    def 'should accept IPv6 addresses embedding a public IPv4 address: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        noExceptionThrown()
+
+        where:
+        host << [
+            '::8.8.8.8',
+            '64:ff9b::808:808',
+            '2002:808:808::1',
+            '2001:4860:4860::8888',  // not an embedding prefix
+        ]
+    }
+
     def 'should reject null or empty inputs'() {
         when:
         SsrfValidator.validateHost(null)
