@@ -40,7 +40,7 @@ when the host:
   (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), 6to4 relay `192.88.99.0/24`, benchmarking
   `198.18.0.0/15` and reserved `240.0.0.0/4`
 - resolves to an IPv6 address that embeds one of those IPv4 addresses (IPv4-mapped `::ffff:0:0/96`,
-  IPv4-compatible `::/96`, NAT64 `64:ff9b::/96`, 6to4 `2002::/16`)
+  IPv4-translated `::ffff:0:0:0/96`, IPv4-compatible `::/96`, NAT64 `64:ff9b::/96`, 6to4 `2002::/16`)
 - resolves to a cloud metadata service IP (AWS `169.254.169.254`, ECS `169.254.170.2`, IMDSv2 IPv6)
 - cannot be resolved (fail closed)
 

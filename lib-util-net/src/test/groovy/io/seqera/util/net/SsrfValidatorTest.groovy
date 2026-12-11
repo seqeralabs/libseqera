@@ -225,6 +225,9 @@ class SsrfValidatorTest extends Specification {
             '::10.0.0.1',               // IPv4-compatible
             '[::127.0.0.1]:5000',
             '::100.64.0.1',
+            '::ffff:0:10.0.0.1',        // IPv4-translated
+            '[::ffff:0:127.0.0.1]:5000',
+            '::ffff:0:6464:64c8',       // IPv4-translated 100.100.100.200
             '64:ff9b::6464:64c8',       // NAT64 of 100.100.100.200
             '64:ff9b::a9fe:a9fe',       // NAT64 of 169.254.169.254
             '64:ff9b::7f00:1',          // NAT64 of 127.0.0.1
@@ -246,6 +249,7 @@ class SsrfValidatorTest extends Specification {
         where:
         host << [
             '::8.8.8.8',
+            '::ffff:0:8.8.8.8',
             '64:ff9b::808:808',
             '2002:808:808::1',
             '2001:4860:4860::8888',  // not an embedding prefix

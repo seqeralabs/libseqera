@@ -70,6 +70,7 @@ public final class SsrfValidator {
     // IPv6 prefixes whose address embeds an IPv4 address. Java already turns IPv4-mapped
     // addresses (::ffff:a.b.c.d) into an Inet4Address, so they need no prefix here.
     private static final byte[] IPV4_COMPATIBLE_PREFIX = new byte[12];  // ::a.b.c.d (RFC 4291, deprecated)
+    private static final byte[] IPV4_TRANSLATED_PREFIX = {0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff, 0, 0};  // ::ffff:0:a.b.c.d (RFC 2765, SIIT)
     private static final byte[] NAT64_PREFIX = {0x00, 0x64, (byte) 0xff, (byte) 0x9b, 0, 0, 0, 0, 0, 0, 0, 0};  // 64:ff9b::/96 (RFC 6052)
     private static final byte[] SIX_TO_FOUR_PREFIX = {0x20, 0x02};  // 2002::/16 (RFC 3056)
     private static final int IPV4_LENGTH = 4;
@@ -207,7 +208,7 @@ public final class SsrfValidator {
             return Optional.empty();
         }
         final byte[] bytes = address.getAddress();
-        if (hasPrefix(bytes, IPV4_COMPATIBLE_PREFIX) || hasPrefix(bytes, NAT64_PREFIX)) {
+        if (hasPrefix(bytes, IPV4_COMPATIBLE_PREFIX) || hasPrefix(bytes, IPV4_TRANSLATED_PREFIX) || hasPrefix(bytes, NAT64_PREFIX)) {
             return Optional.of(ipv4At(bytes, 12));
         }
         if (hasPrefix(bytes, SIX_TO_FOUR_PREFIX)) {
