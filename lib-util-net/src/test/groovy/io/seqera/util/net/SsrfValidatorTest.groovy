@@ -47,7 +47,6 @@ class SsrfValidatorTest extends Specification {
             '127.0.0.1',
             '127.0.0.2',
             '169.254.169.254',  // AWS metadata service
-            '0.0.0.0'
         ]
     }
 
@@ -102,9 +101,27 @@ class SsrfValidatorTest extends Specification {
         host << [
             '0',
             '0.0',
+            '0.0.0.0',
             '0:8080',
             '::',
             '[::]:5000',
+        ]
+    }
+
+    @Unroll
+    def 'should reject the "this network" range 0.0.0.0/8: #host'() {
+        when:
+        SsrfValidator.validateHost(host)
+
+        then:
+        def e = thrown(SsrfValidationException)
+        e.message == 'Invalid registry hostname'
+
+        where:
+        host << [
+            '0.0.0.1',
+            '0.1.2.3',
+            '0.255.255.255:5000',
         ]
     }
 
@@ -123,6 +140,8 @@ class SsrfValidatorTest extends Specification {
             '100.64.0.1',
             '100.100.100.200',  // Alibaba Cloud metadata service
             '100.127.255.255',
+            '::ffff:100.100.100.200',  // IPv4-mapped
+            '[::ffff:100.64.0.1]:5000',
         ]
     }
 
@@ -136,6 +155,7 @@ class SsrfValidatorTest extends Specification {
 
         where:
         host << [
+            '1.0.0.0',
             '100.63.255.255',
             '100.128.0.0',
         ]

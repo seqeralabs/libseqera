@@ -51,7 +51,6 @@ public final class SsrfValidator {
     private static final Set<String> LOCALHOST_NAMES = Set.of(
         "localhost",
         "localhost.localdomain",
-        "0.0.0.0",
         "0000:0000:0000:0000:0000:0000:0000:0001",
         "::1" // https://datatracker.ietf.org/doc/html/rfc4291#section-2.5.3
     );
@@ -142,6 +141,12 @@ public final class SsrfValidator {
             throw new SsrfValidationException("Invalid registry hostname");
         }
 
+        // "This network" 0.0.0.0/8 (RFC 1122): some kernels route it to the local host
+        if (isThisNetwork(address)) {
+            log.debug("SSRF validation rejected 'this network' IP: {}", ip);
+            throw new SsrfValidationException("Invalid registry hostname");
+        }
+
         if (address.isLoopbackAddress()) {
             log.debug("SSRF validation rejected loopback address: {}", ip);
             throw new SsrfValidationException("Invalid registry hostname");
@@ -171,6 +176,10 @@ public final class SsrfValidator {
                 throw new SsrfValidationException("Invalid registry hostname");
             }
         }
+    }
+
+    private static boolean isThisNetwork(InetAddress address) {
+        return address instanceof Inet4Address && address.getAddress()[0] == 0;
     }
 
     private static boolean isSharedAddressSpace(InetAddress address) {

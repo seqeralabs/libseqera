@@ -32,8 +32,9 @@ catch (SsrfValidationException e) {
 (`[::1]:8080`) or a full `http(s)://` URL, and throws `SsrfValidationException`
 when the host:
 
-- is a localhost variant (`localhost`, `0.0.0.0`, `::1`, …)
-- resolves to a loopback, link-local, site-local (private) or IPv6 unique-local address
+- is a localhost variant (`localhost`, `localhost.localdomain`, `::1`, …)
+- resolves to a wildcard (`0`, `0.0.0.0`, `::`), "this network" (`0.0.0.0/8`), loopback,
+  link-local, site-local (private), shared (`100.64.0.0/10`) or IPv6 unique-local address
 - resolves to a cloud metadata service IP (AWS `169.254.169.254`, ECS `169.254.170.2`, IMDSv2 IPv6)
 - cannot be resolved (fail closed)
 
