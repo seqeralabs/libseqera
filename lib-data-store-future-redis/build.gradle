@@ -17,7 +17,6 @@
 
 plugins {
     id 'io.seqera.micronaut-library-conventions'
-    id 'io.seqera.groovy-library-conventions'
     // Micronaut minimal lib
     // https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/
     id "io.micronaut.minimal.library"
@@ -33,7 +32,7 @@ dependencies {
     implementation 'redis.clients:jedis:5.1.4'
 
     // Micronaut dependencies
-    compileOnly "io.micronaut:micronaut-inject-groovy:${micronautCoreVersion}"
+    implementation "io.micronaut:micronaut-inject:${micronautCoreVersion}"
     implementation "io.micronaut:micronaut-runtime:${micronautCoreVersion}"
 
     // Test dependencies
