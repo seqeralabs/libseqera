@@ -63,6 +63,25 @@ public class MessageRedact {
         return result;
     }
 
+    /**
+     * Render the redacted headers for a {@code toString}, in the {@code [name:[value]]} form
+     * the Groovy implementation produced, so the log format is unchanged.
+     */
+    static String format(Map<String,List<String>> headers) {
+        final Map<String,List<String>> redacted = headers(headers);
+        if( redacted==null )
+            return "null";
+        if( redacted.isEmpty() )
+            return "[:]";
+        final StringBuilder result = new StringBuilder("[");
+        for( Map.Entry<String,List<String>> entry : redacted.entrySet() ) {
+            if( result.length()>1 )
+                result.append(", ");
+            result.append(entry.getKey()).append(':').append(entry.getValue());
+        }
+        return result.append(']').toString();
+    }
+
     /** Keep the path readable but mask the query string: a token can be carried as a query param */
     public static String uri(String uri) {
         if( uri==null )

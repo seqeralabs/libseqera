@@ -121,7 +121,7 @@ public class ProxyHttpRequest implements PairingMessage {
     public String toString() {
         return "ProxyHttpRequest(msgId:" + msgId + ", method:" + method + ", uri:" + MessageRedact.uri(uri)
                 + ", auth:" + StringUtils.redact(auth) + ", body:" + StringUtils.redact(body)
-                + ", headers:" + MessageRedact.headers(headers) + ")";
+                + ", headers:" + MessageRedact.format(headers) + ")";
     }
 
     @Override

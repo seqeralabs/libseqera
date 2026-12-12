@@ -92,7 +92,7 @@ public class ProxyHttpResponse implements PairingMessage {
     @Override
     public String toString() {
         return "ProxyHttpResponse(msgId:" + msgId + ", status:" + status + ", body:" + StringUtils.redact(body)
-                + ", headers:" + MessageRedact.headers(headers) + ")";
+                + ", headers:" + MessageRedact.format(headers) + ")";
     }
 
     @Override

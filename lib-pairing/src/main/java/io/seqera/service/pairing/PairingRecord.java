@@ -144,11 +144,14 @@ public class PairingRecord {
         this.token = token;
     }
 
-    /** The private key and the license token are left out, so they never reach the logs. */
+    /**
+     * The private key and the license token are left out, so they never reach the logs. The trailing
+     * {@code expired} flag matches the output of the Groovy {@code @ToString} this replaces.
+     */
     @Override
     public String toString() {
         return "io.seqera.service.pairing.PairingRecord(" + service + ", " + endpoint + ", " + pairingId
-                + ", " + Arrays.toString(publicKey) + ", " + expiration + ")";
+                + ", " + Arrays.toString(publicKey) + ", " + expiration + ", " + isExpired() + ")";
     }
 
     @Override

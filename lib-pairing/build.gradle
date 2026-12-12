@@ -45,10 +45,6 @@ dependencies {
     implementation "io.micronaut:micronaut-runtime:${micronautCoreVersion}"
     implementation "io.micronaut:micronaut-http-client:${micronautCoreVersion}"
 
-    // Compile time only, never published: the Groovy lib-data-* dependencies expose GroovyObject in
-    // their supertypes, which javac must resolve. Drop it once they are ported to Java.
-    compileOnly "org.apache.groovy:groovy:${groovyVersion}"
-
     // Jakarta APIs
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
     implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
