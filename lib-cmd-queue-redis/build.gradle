@@ -52,7 +52,7 @@ dependencies {
     implementation 'com.github.f4b6a3:tsid-creator:5.2.6'
 
     // SLF4J logging
-    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
 
     // Test dependencies
     testImplementation testFixtures(project(':lib-fixtures-redis'))
