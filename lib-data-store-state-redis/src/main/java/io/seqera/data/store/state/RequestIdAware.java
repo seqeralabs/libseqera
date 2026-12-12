@@ -15,25 +15,15 @@
  *
  */
 
-package io.seqera.data.store.state
-
-import groovy.transform.Canonical
+package io.seqera.data.store.state;
 
 /**
- * Model state store auto increment params
- * 
+ * Marker interface for record object that model long running operation state
+ *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@Canonical
-class CountParams {
-    final String key
-    final String field
+public interface RequestIdAware {
 
-    static CountParams of(String key) {
-        final p=key.lastIndexOf('/')
-        return p==-1
-                ? new CountParams("counters/v1", key)
-                : new CountParams(key.substring(0,p), key.substring(p+1))
-    }
+    String getRequestId();
 
 }

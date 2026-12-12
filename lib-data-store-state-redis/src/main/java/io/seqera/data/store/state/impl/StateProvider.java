@@ -15,19 +15,22 @@
  *
  */
 
-package io.seqera.data.store.state.impl
 
-import java.time.Duration
 
-import io.seqera.data.store.state.CountParams
-import io.seqera.data.store.state.CountResult
-import io.seqera.data.store.state.StateStore
+package io.seqera.data.store.state.impl;
+
+import java.time.Duration;
+
+import io.seqera.data.store.state.CountParams;
+import io.seqera.data.store.state.CountResult;
+import io.seqera.data.store.state.StateStore;
+
 /**
  * Define an cache interface alias to be used by cache implementation providers
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface StateProvider<K,V> extends StateStore<K,V> {
+public interface StateProvider<K,V> extends StateStore<K,V> {
 
     /**
      * Store a value in the cache only if does not exist. If the operation is successful
@@ -48,6 +51,6 @@ interface StateProvider<K,V> extends StateStore<K,V> {
      *      "return" is true or the value currently existing if the key already exist. Finally "count" is the value
      *      of the count after the increment operation.
      */
-    CountResult<V> putJsonIfAbsentAndIncreaseCount(K key, V value, Duration ttl, CountParams counterKey, String luaScript)
+    CountResult<V> putJsonIfAbsentAndIncreaseCount(K key, V value, Duration ttl, CountParams counterKey, String luaScript);
 
 }
