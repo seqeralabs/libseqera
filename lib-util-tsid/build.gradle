@@ -27,7 +27,7 @@ dependencies {
     implementation project(':lib-node-id-redis')
 
     compileOnly "io.micronaut:micronaut-inject:${micronautCoreVersion}"
-    implementation "org.slf4j:slf4j-api:2.0.12"
+    implementation "org.slf4j:slf4j-api:2.0.20"
 
     testImplementation "org.apache.groovy:groovy:${groovyVersion}"
     testImplementation "io.micronaut:micronaut-inject-groovy:${micronautCoreVersion}"

@@ -1,5 +1,11 @@
 # lib-pairing changelog
 
+2.0.1
+- Rewritten in Java: the POM no longer declares a Groovy runtime dependency. Same classes,
+  constructors, properties, toString/equals/hashCode and JSON wire format. Groovy still comes
+  transitively from lib-data-store-state-redis, lib-data-store-future-redis and
+  lib-data-queue-redis until they are ported too
+
 2.0.0
 - Built against Micronaut 5 (platform 5.2.8, core 5.2.25) and Groovy 5.0.8, targeting Java 25:
   requires a Micronaut 5 application. Micronaut 4 / Groovy 4 consumers stay on 1.x

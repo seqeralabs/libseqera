@@ -17,7 +17,6 @@
 
 plugins {
     id 'io.seqera.micronaut-library-conventions'
-    id 'io.seqera.groovy-library-conventions'
     id "io.micronaut.minimal.library"
 }
 
@@ -42,6 +41,9 @@ dependencies {
     // State store. `api`, not `implementation`: CommandState publicly implements
     // VersionAware, so the interface is part of this module's surface.
     api project(':lib-data-store-state-redis')
+    // javac needs groovy.lang.GroovyObject to read the Groovy superclass VersionedStateStore
+    // (lib-data-store-state-redis, not yet ported to Java). Compile-time only: not published.
+    compileOnly "org.apache.groovy:groovy:${groovyVersion}"
 
     // Utilities (includes type resolution)
     implementation project(':lib-lang')
@@ -50,7 +52,7 @@ dependencies {
     implementation 'com.github.f4b6a3:tsid-creator:5.2.6'
 
     // SLF4J logging
-    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
 
     // Test dependencies
     testImplementation testFixtures(project(':lib-fixtures-redis'))

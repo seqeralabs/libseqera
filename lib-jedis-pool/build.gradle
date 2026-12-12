@@ -28,13 +28,13 @@ dependencies {
     implementation 'redis.clients:jedis:5.1.4'
 
     compileOnly "io.micronaut:micronaut-inject:${micronautCoreVersion}"
-    compileOnly "io.micrometer:micrometer-core:1.15.12"
-    implementation "org.slf4j:slf4j-api:2.0.12"
+    compileOnly "io.micrometer:micrometer-core:1.18.0"
+    implementation "org.slf4j:slf4j-api:2.0.20"
 
     testImplementation "org.apache.groovy:groovy:${groovyVersion}"
     testImplementation "io.micronaut:micronaut-inject-groovy:${micronautCoreVersion}"
     testImplementation "io.micronaut.test:micronaut-test-spock:${micronautTestVersion}"
-    testImplementation "io.micrometer:micrometer-core:1.15.12"
+    testImplementation "io.micrometer:micrometer-core:1.18.0"
     testImplementation testFixtures(project(':lib-fixtures-redis'))
     testImplementation 'org.testcontainers:testcontainers:1.21.4'
 }
