@@ -15,20 +15,19 @@
  *
  */
 
-package io.seqera.service.pairing.socket
+package io.seqera.service.pairing.socket;
 
-import java.time.Duration
-import java.util.concurrent.ExecutorService
-import jakarta.annotation.PreDestroy
+import java.time.Duration;
+import java.util.concurrent.ExecutorService;
 
-import groovy.transform.CompileStatic
-import io.micronaut.scheduling.TaskExecutors
-import io.seqera.data.queue.MessageQueue
-import io.seqera.serde.moshi.MoshiEncodeStrategy
-import io.seqera.service.pairing.PairingConfig
-import io.seqera.service.pairing.socket.msg.PairingMessage
-import jakarta.inject.Named
-import jakarta.inject.Singleton
+import io.micronaut.scheduling.TaskExecutors;
+import io.seqera.data.queue.MessageQueue;
+import io.seqera.serde.moshi.MoshiEncodeStrategy;
+import io.seqera.service.pairing.PairingConfig;
+import io.seqera.service.pairing.socket.msg.PairingMessage;
+import jakarta.annotation.PreDestroy;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
 
 /**
  * Implement a distributed queue for Wave pairing messages
@@ -36,38 +35,42 @@ import jakarta.inject.Singleton
  * @author Jordi Deu-Pons <jordi@seqera.io>
  */
 @Singleton
-@CompileStatic
-class PairingOutboundQueue extends BaseMessageQueue<PairingMessage> {
+public class PairingOutboundQueue extends BaseMessageQueue<PairingMessage> {
 
-    final private PairingConfig config
+    private final PairingConfig config;
 
-    PairingOutboundQueue(
+    public PairingOutboundQueue(
             MessageQueue<String> broker,
             PairingConfig config,
             @Named(TaskExecutors.BLOCKING) ExecutorService ioExecutor
     ) {
-        super(broker, ioExecutor)
-        this.config = config
+        super(broker, ioExecutor);
+        this.config = config;
     }
 
     @Override
     protected String prefix() {
-        return 'pairing-outbound-queue/v1:'
+        return "pairing-outbound-queue/v1:";
     }
 
     @Override
-    protected String name() { "outbound-queue" }
+    protected String name() {
+        return "outbound-queue";
+    }
 
     @Override
-    protected Duration pollInterval() { return config.channelAwaitTimeout }
+    protected Duration pollInterval() {
+        return config.getChannelAwaitTimeout();
+    }
 
     @PreDestroy
-    void close() {
-        super.close()
+    @Override
+    public void close() {
+        super.close();
     }
 
     @Override
     protected MoshiEncodeStrategy<PairingMessage> createEncodingStrategy() {
-        return PairingMessageEncodeStrategy.create()
+        return PairingMessageEncodeStrategy.create();
     }
 }

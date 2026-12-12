@@ -15,9 +15,10 @@
  *
  */
 
-package io.seqera.service.pairing
+package io.seqera.service.pairing;
 
-import java.time.Duration
+import java.time.Duration;
+import java.util.List;
 
 /**
  * Configuration interface for pairing library settings.
@@ -26,41 +27,41 @@ import java.time.Duration
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface PairingConfig {
+public interface PairingConfig {
 
     /**
      * The period of time after which the pairing key should be renewed.
      * Default: 1 day
      */
-    Duration getKeyLease()
+    Duration getKeyLease();
 
     /**
      * How long the pairing key stays in the cache store before eviction.
      * Default: 30 days
      */
-    Duration getKeyDuration()
+    Duration getKeyDuration();
 
     /**
      * Timeout for inbound message futures in the pairing channel.
      * Default: 5 seconds
      */
-    Duration getChannelTimeout()
+    Duration getChannelTimeout();
 
     /**
      * Poll interval for queue consumption in the pairing channel.
      * Default: 100 milliseconds
      */
-    Duration getChannelAwaitTimeout()
+    Duration getChannelAwaitTimeout();
 
     /**
      * Whether to close WebSocket session when license token validation fails.
      * Default: false
      */
-    boolean getCloseSessionOnInvalidLicenseToken()
+    boolean getCloseSessionOnInvalidLicenseToken();
 
     /**
      * List of hosts that are denied from pairing.
      * Default: empty list
      */
-    List<String> getDenyHosts()
+    List<String> getDenyHosts();
 }

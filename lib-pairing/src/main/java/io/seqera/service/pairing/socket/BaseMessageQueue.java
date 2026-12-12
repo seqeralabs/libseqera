@@ -15,15 +15,16 @@
  *
  */
 
-package io.seqera.service.pairing.socket
+package io.seqera.service.pairing.socket;
 
-import java.util.concurrent.ExecutorService
+import java.lang.reflect.Type;
+import java.util.concurrent.ExecutorService;
 
-import io.seqera.lang.type.TypeHelper
-import io.seqera.serde.encode.StringEncodingStrategy
-import io.seqera.data.queue.AbstractMessageQueue
-import io.seqera.data.queue.MessageQueue
-import io.seqera.serde.moshi.MoshiEncodeStrategy
+import io.seqera.data.queue.AbstractMessageQueue;
+import io.seqera.data.queue.MessageQueue;
+import io.seqera.lang.type.TypeHelper;
+import io.seqera.serde.encode.StringEncodingStrategy;
+import io.seqera.serde.moshi.MoshiEncodeStrategy;
 
 /**
  * Base abstract class for implementing message queues in the pairing library.
@@ -39,7 +40,7 @@ import io.seqera.serde.moshi.MoshiEncodeStrategy
  * @param <M> the type of messages that this queue will handle
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-abstract class BaseMessageQueue<M> extends AbstractMessageQueue<M> {
+public abstract class BaseMessageQueue<M> extends AbstractMessageQueue<M> {
 
     /**
      * Constructs a new BaseMessageQueue with the specified broker and executor.
@@ -49,8 +50,8 @@ abstract class BaseMessageQueue<M> extends AbstractMessageQueue<M> {
      * @param ioExecutor the executor service used for asynchronous I/O operations
      *                   and message processing tasks
      */
-    BaseMessageQueue(MessageQueue<String> broker, ExecutorService ioExecutor) {
-        super(broker, ioExecutor)
+    public BaseMessageQueue(MessageQueue<String> broker, ExecutorService ioExecutor) {
+        super(broker, ioExecutor);
     }
 
     /**
@@ -65,8 +66,8 @@ abstract class BaseMessageQueue<M> extends AbstractMessageQueue<M> {
      * @return a new instance of {@link StringEncodingStrategy} configured for type {@code M}
      */
     protected StringEncodingStrategy<M> createEncodingStrategy() {
-        final type = TypeHelper.getGenericType(this, 0)
-        return new MoshiEncodeStrategy<M>(type) {}
+        final Type type = TypeHelper.getGenericType(this, 0);
+        return new MoshiEncodeStrategy<M>(type) {};
     }
 
 }

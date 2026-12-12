@@ -15,17 +15,15 @@
  *
  */
 
-package io.seqera.service.pairing.socket
+package io.seqera.service.pairing.socket;
 
-import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletableFuture;
 
-import groovy.transform.CompileStatic
-import groovy.util.logging.Slf4j
-import io.seqera.data.queue.MessageSender
-import io.seqera.service.pairing.PairingEndpoint
-import io.seqera.service.pairing.socket.msg.PairingMessage
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import io.seqera.data.queue.MessageSender;
+import io.seqera.service.pairing.PairingEndpoint;
+import io.seqera.service.pairing.socket.msg.PairingMessage;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 /**
  * Handle sending and replies for pairing messages
@@ -33,16 +31,14 @@ import jakarta.inject.Singleton
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  * @author Jordi Deu-Pons <jordi@seqera.io>
  */
-@Slf4j
 @Singleton
-@CompileStatic
-class PairingChannel {
+public class PairingChannel {
 
     @Inject
-    private PairingInboundStore inbound
+    private PairingInboundStore inbound;
 
     @Inject
-    private PairingOutboundQueue outbound
+    private PairingOutboundQueue outbound;
 
     /**
      * Registers a sender for a given service, endpoint, sender Id, and pairing message consumer.
@@ -51,9 +47,9 @@ class PairingChannel {
      * @param endpoint the endpoint to register the consumer for
      * @param sender the pairing message consumer to be registered
      */
-    void registerClient(String service, String endpoint, String clientId, MessageSender<PairingMessage> sender) {
-        final target = clientTarget(service, endpoint)
-        outbound.registerClient(target, clientId, sender)
+    public void registerClient(String service, String endpoint, String clientId, MessageSender<PairingMessage> sender) {
+        final String target = clientTarget(service, endpoint);
+        outbound.registerClient(target, clientId, sender);
     }
 
     /**
@@ -62,9 +58,9 @@ class PairingChannel {
      * @param service the service to deregister the consumer from
      * @param endpoint the endpoint to deregister the consumer from
      */
-    void unregisterClient(String service, String endpoint, String clientId) {
-        final target = clientTarget(service, endpoint)
-        outbound.unregisterClient(target, clientId)
+    public void unregisterClient(String service, String endpoint, String clientId) {
+        final String target = clientTarget(service, endpoint);
+        outbound.unregisterClient(target, clientId);
     }
 
     /**
@@ -77,16 +73,17 @@ class PairingChannel {
      * @param <R> the type of the response expected
      * @return a future containing the response to the request
      */
-    <M extends PairingMessage, R extends PairingMessage> CompletableFuture<R> sendRequest(String service, String endpoint, M message) {
+    @SuppressWarnings("unchecked")
+    public <M extends PairingMessage, R extends PairingMessage> CompletableFuture<R> sendRequest(String service, String endpoint, M message) {
 
         // create a unique Id to identify this command
-        final result = inbound .create(message.msgId)
+        final CompletableFuture<PairingMessage> result = inbound.create(message.getMsgId());
         // send message to the stream
-        final target = clientTarget(service, endpoint)
-        outbound.offer(target, message)
+        final String target = clientTarget(service, endpoint);
+        outbound.offer(target, message);
 
         // return the future to the caller
-        return (CompletableFuture<R>) result
+        return (CompletableFuture<R>) (CompletableFuture<?>) result;
     }
 
     /**
@@ -95,15 +92,16 @@ class PairingChannel {
      *
      * @param message the pairing message response received
      */
-    void receiveResponse(PairingMessage message) {
-        inbound.complete(message.msgId, message)
+    public void receiveResponse(PairingMessage message) {
+        inbound.complete(message.getMsgId(), message);
     }
 
     private static String clientTarget(String service, String uri) {
         // route every spelling of the same address to the same clients, as the pairing key does
         // an empty endpoint normalises to null: keep the 'service:' target it had before
-        final endpoint = (PairingEndpoint.normalise(uri) ?: '').replace('http://','').replace('https://','')
-        return "${service}:${endpoint}".toString()
+        final String normalised = PairingEndpoint.normalise(uri);
+        final String endpoint = (normalised != null ? normalised : "").replace("http://", "").replace("https://", "");
+        return service + ":" + endpoint;
     }
 
 }

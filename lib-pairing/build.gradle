@@ -17,7 +17,6 @@
 
 plugins {
     id 'io.seqera.micronaut-library-conventions'
-    id 'io.seqera.groovy-library-conventions'
     // Micronaut minimal lib
     // https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/
     id "io.micronaut.minimal.library"
@@ -42,10 +41,13 @@ dependencies {
     implementation project(':lib-serde-moshi')
 
     // Micronaut
-    compileOnly "io.micronaut:micronaut-inject-groovy:${micronautCoreVersion}"
     implementation "io.micronaut:micronaut-websocket:${micronautCoreVersion}"
     implementation "io.micronaut:micronaut-runtime:${micronautCoreVersion}"
     implementation "io.micronaut:micronaut-http-client:${micronautCoreVersion}"
+
+    // Compile time only, never published: the Groovy lib-data-* dependencies expose GroovyObject in
+    // their supertypes, which javac must resolve. Drop it once they are ported to Java.
+    compileOnly "org.apache.groovy:groovy:${groovyVersion}"
 
     // Jakarta APIs
     implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'

@@ -15,9 +15,9 @@
  *
  */
 
-package io.seqera.service.pairing
+package io.seqera.service.pairing;
 
-import java.time.Instant
+import java.time.Instant;
 
 /**
  * Interface for license token validation.
@@ -26,17 +26,33 @@ import java.time.Instant
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface LicenseValidator {
+public interface LicenseValidator {
 
     /**
      * Response object containing license validation result
      */
-    static class LicenseCheckResult {
-        String id
-        Instant expiration
+    class LicenseCheckResult {
+        private String id;
+        private Instant expiration;
 
-        boolean isExpired() {
-            return expiration != null && expiration.isBefore(Instant.now())
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public Instant getExpiration() {
+            return expiration;
+        }
+
+        public void setExpiration(Instant expiration) {
+            this.expiration = expiration;
+        }
+
+        public boolean isExpired() {
+            return expiration != null && expiration.isBefore(Instant.now());
         }
     }
 
@@ -47,5 +63,5 @@ interface LicenseValidator {
      * @param product The product identifier
      * @return {@link LicenseCheckResult} if the token is valid, {@code null} if invalid
      */
-    LicenseCheckResult checkToken(String token, String product)
+    LicenseCheckResult checkToken(String token, String product);
 }

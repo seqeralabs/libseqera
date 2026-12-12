@@ -15,38 +15,34 @@
  *
  */
 
-package io.seqera.service.pairing
+package io.seqera.service.pairing;
 
-import java.time.Duration
+import java.time.Duration;
 
-import groovy.transform.CompileStatic
-import groovy.util.logging.Slf4j
-import io.seqera.serde.moshi.MoshiEncodeStrategy
-import io.seqera.data.store.state.AbstractStateStore
-import io.seqera.data.store.state.impl.StateProvider
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import io.seqera.data.store.state.AbstractStateStore;
+import io.seqera.data.store.state.impl.StateProvider;
+import io.seqera.serde.moshi.MoshiEncodeStrategy;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 /**
  * Implements a cache store for {@link PairingRecord}
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@Slf4j
 @Singleton
-@CompileStatic
-class PairingStore extends AbstractStateStore<PairingRecord> {
+public class PairingStore extends AbstractStateStore<PairingRecord> {
 
     @Inject
-    private PairingConfig config
+    private PairingConfig config;
 
-    PairingStore(StateProvider<String, String> provider) {
-        super(provider, new MoshiEncodeStrategy<PairingRecord>() {})
+    public PairingStore(StateProvider<String, String> provider) {
+        super(provider, new MoshiEncodeStrategy<PairingRecord>() {});
     }
 
     @Override
     protected String getPrefix() {
-        return 'pairing-keys/v1'
+        return "pairing-keys/v1";
     }
 
     /**
@@ -56,6 +52,6 @@ class PairingStore extends AbstractStateStore<PairingRecord> {
     protected Duration getDuration() {
         // note: the cache store should be modified to allow the support for
         // infinite duration using with null
-        return config.keyDuration
+        return config.getKeyDuration();
     }
 }

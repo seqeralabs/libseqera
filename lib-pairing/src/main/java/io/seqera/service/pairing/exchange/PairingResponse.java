@@ -15,21 +15,31 @@
  *
  */
 
-package io.seqera.service.pairing.socket.msg
-
-import groovy.transform.CompileStatic
-import groovy.transform.ToString
+package io.seqera.service.pairing.exchange;
 
 /**
  * Model the response for a remote service instance to register
- * itself as Wave credentials provider (WebSocket message version)
+ * itself as Wave credentials provider
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@CompileStatic
-@ToString(includePackage = false, includeNames = true)
-class PairingResponse implements PairingMessage {
-    String msgId
-    String pairingId
-    String publicKey
+public class PairingResponse {
+    private String pairingId;
+    private String publicKey;
+
+    public String getPairingId() {
+        return pairingId;
+    }
+
+    public void setPairingId(String pairingId) {
+        this.pairingId = pairingId;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public void setPublicKey(String publicKey) {
+        this.publicKey = publicKey;
+    }
 }

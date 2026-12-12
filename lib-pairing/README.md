@@ -25,7 +25,7 @@ Or when published to Maven:
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-pairing:2.0.0'
+    implementation 'io.seqera:lib-pairing:2.0.1'
 }
 ```
 

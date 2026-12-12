@@ -15,12 +15,14 @@
  *
  */
 
-package io.seqera.service.pairing
+package io.seqera.service.pairing;
 
-import java.util.Locale
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Locale;
 
-import groovy.transform.CompileStatic
-import groovy.util.logging.Slf4j
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Reduce a paired service endpoint to one canonical spelling.
@@ -37,9 +39,9 @@ import groovy.util.logging.Slf4j
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@Slf4j
-@CompileStatic
-class PairingEndpoint {
+public class PairingEndpoint {
+
+    private static final Logger log = LoggerFactory.getLogger(PairingEndpoint.class);
 
     /**
      * Lowercase the scheme and host, drop the default port and any trailing slash. The path keeps
@@ -50,27 +52,35 @@ class PairingEndpoint {
      * @param endpoint the endpoint as declared by the client
      * @return the canonical endpoint, or {@code null} when the endpoint is null or empty
      */
-    static String normalise(String endpoint) {
-        if( !endpoint )
-            return null
+    public static String normalise(String endpoint) {
+        if( endpoint==null || endpoint.isEmpty() )
+            return null;
 
-        final result = endpoint.trim()
+        final String result = endpoint.trim();
         try {
-            final uri = new URI(result)
-            if( !uri.scheme || !uri.host )
-                return result
-            final scheme = uri.scheme.toLowerCase(Locale.ROOT)
-            final port = uri.port == defaultPort0(scheme) ? -1 : uri.port
-            final path = uri.path.replaceAll('/+$', '')
-            return new URI(scheme, null, uri.host.toLowerCase(Locale.ROOT), port, path, null, null).toString()
+            final URI uri = new URI(result);
+            if( isEmpty(uri.getScheme()) || isEmpty(uri.getHost()) )
+                return result;
+            final String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
+            final int port = uri.getPort() == defaultPort0(scheme) ? -1 : uri.getPort();
+            final String path = uri.getPath().replaceAll("/+$", "");
+            return new URI(scheme, null, uri.getHost().toLowerCase(Locale.ROOT), port, path, null, null).toString();
         }
         catch( URISyntaxException e ) {
-            log.debug "Unable to normalise pairing endpoint: '$endpoint' - cause: ${e.message}"
-            return result
+            log.debug("Unable to normalise pairing endpoint: '{}' - cause: {}", endpoint, e.getMessage());
+            return result;
         }
     }
 
-    static private int defaultPort0(String scheme) {
-        return scheme == 'https' ? 443 : scheme == 'http' ? 80 : -1
+    private static boolean isEmpty(String value) {
+        return value==null || value.isEmpty();
+    }
+
+    private static int defaultPort0(String scheme) {
+        if( "https".equals(scheme) )
+            return 443;
+        if( "http".equals(scheme) )
+            return 80;
+        return -1;
     }
 }
