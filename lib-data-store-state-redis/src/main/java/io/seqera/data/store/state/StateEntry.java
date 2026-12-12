@@ -15,15 +15,13 @@
  *
  */
 
-package io.seqera.data.store.state
+package io.seqera.data.store.state;
 
 /**
- * Marker interface for record object that model long running operation state
- * 
+ * Marker interface for a state store entry
+ *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface RequestIdAware {
-
-    String getRequestId()
-
+public interface StateEntry<K> {
+    K getKey();
 }

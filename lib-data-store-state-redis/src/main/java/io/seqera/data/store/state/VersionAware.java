@@ -15,7 +15,7 @@
  *
  */
 
-package io.seqera.data.store.state
+package io.seqera.data.store.state;
 
 /**
  * Contract for values that carry their own optimistic-concurrency version: the version
@@ -42,13 +42,13 @@ package io.seqera.data.store.state
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface VersionAware<T> {
+public interface VersionAware<T> {
 
     /**
      * @return The optimistic-concurrency version of this value; {@code 0} for a value
      *         that was never written through a version-aware store
      */
-    long version()
+    long version();
 
     /**
      * Create a copy of this value carrying the specified version.
@@ -56,6 +56,6 @@ interface VersionAware<T> {
      * @param version The version the copy should report
      * @return A copy of this value identical except for the version
      */
-    T withVersion(long version)
+    T withVersion(long version);
 
 }

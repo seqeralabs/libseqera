@@ -15,9 +15,11 @@
  *
  */
 
-package io.seqera.data.store.state.impl
 
-import java.time.Duration
+
+package io.seqera.data.store.state.impl;
+
+import java.time.Duration;
 
 /**
  * Capability contract for providers supporting a versioned compare-and-swap write —
@@ -26,7 +28,7 @@ import java.time.Duration
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface VersionProvider<K,V> {
+public interface VersionProvider<K,V> {
 
     /**
      * Replace the value associated with the specified key only if the version carried by
@@ -48,6 +50,6 @@ interface VersionProvider<K,V> {
      * @return {@code true} if the value was replaced, {@code false} if the key does not
      *      exist or the stored version differs from the expected one
      */
-    boolean replaceIf(K key, long expected, V value, Duration ttl)
+    boolean replaceIf(K key, long expected, V value, Duration ttl);
 
 }

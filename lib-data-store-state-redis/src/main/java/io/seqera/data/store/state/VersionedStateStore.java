@@ -15,17 +15,19 @@
  *
  */
 
-package io.seqera.data.store.state
+package io.seqera.data.store.state;
 
-import java.time.Duration
-import java.util.regex.Pattern
+import java.time.Duration;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import com.github.f4b6a3.tsid.TsidCreator
-import groovy.transform.CompileStatic
-import groovy.util.logging.Slf4j
-import io.seqera.data.store.state.impl.StateProvider
-import io.seqera.data.store.state.impl.VersionProvider
-import io.seqera.serde.encode.StringEncodingStrategy
+import com.github.f4b6a3.tsid.TsidCreator;
+import io.seqera.data.store.state.impl.StateProvider;
+import io.seqera.data.store.state.impl.VersionProvider;
+import io.seqera.serde.encode.StringEncodingStrategy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * A state store for values that carry their own optimistic-concurrency version
  * (see {@link VersionAware}), adding a versioned compare-and-swap write
@@ -46,22 +48,23 @@ import io.seqera.serde.encode.StringEncodingStrategy
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@Slf4j
-@CompileStatic
-abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractStateStore<V> {
+public abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractStateStore<V> {
 
-    private static final Pattern FRAME_PATTERN = Pattern.compile(/^\{"@v":(\d+)([,}])/)
+    private static final Logger log = LoggerFactory.getLogger(VersionedStateStore.class);
 
-    private StateProvider<String,String> delegate
+    private static final Pattern FRAME_PATTERN = Pattern.compile("^\\{\"@v\":(\\d+)([,}])");
 
-    private VersionProvider<String,String> versions
+    private final StateProvider<String,String> delegate;
 
-    VersionedStateStore(StateProvider<String,String> provider, StringEncodingStrategy<V> encodingStrategy) {
-        super(provider, encodingStrategy)
+    private final VersionProvider<String,String> versions;
+
+    @SuppressWarnings("unchecked")
+    public VersionedStateStore(StateProvider<String,String> provider, StringEncodingStrategy<V> encodingStrategy) {
+        super(provider, encodingStrategy);
         if( !(provider instanceof VersionProvider) )
-            throw new IllegalArgumentException("Versioned state store requires a provider supporting versioned writes (VersionProvider) - offending type: ${provider.getClass().getName()}")
-        this.delegate = provider
-        this.versions = (VersionProvider<String,String>) provider
+            throw new IllegalArgumentException("Versioned state store requires a provider supporting versioned writes (VersionProvider) - offending type: " + provider.getClass().getName());
+        this.delegate = provider;
+        this.versions = (VersionProvider<String,String>) provider;
     }
 
     /**
@@ -78,8 +81,8 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      */
     @Override
     protected final String serialize(V value) {
-        final stamped = stamp(value)
-        return frame(super.serialize(stamped), stamped.version())
+        final V stamped = stamp(value);
+        return frame(super.serialize(stamped), stamped.version());
     }
 
     /**
@@ -94,28 +97,28 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      */
     @Override
     protected final V deserialize(String encoded) {
-        final matcher = FRAME_PATTERN.matcher(encoded)
+        final Matcher matcher = FRAME_PATTERN.matcher(encoded);
         if( !matcher.find() ) {
-            log.debug("State entry carries no version frame - reading it as version 0")
-            return decode(encoded).withVersion(0)
+            log.debug("State entry carries no version frame - reading it as version 0");
+            return decode(encoded).withVersion(0);
         }
-        final version = parseVersion(matcher.group(1))
+        final Long version = parseVersion(matcher.group(1));
         if( version == null ) {
-            return decode(encoded).withVersion(0)
+            return decode(encoded).withVersion(0);
         }
-        String payload
-        if( matcher.group(2) == ',' ) {
-            payload = '{' + encoded.substring(matcher.end())
+        final String payload;
+        if( ",".equals(matcher.group(2)) ) {
+            payload = "{" + encoded.substring(matcher.end());
         }
         else {
-            log.debug("State entry carries no payload past the version frame - decoding it as an empty object")
-            payload = '{}'
+            log.debug("State entry carries no payload past the version frame - decoding it as an empty object");
+            payload = "{}";
         }
-        return decode(payload).withVersion(version)
+        return decode(payload).withVersion(version);
     }
 
     private V decode(String payload) {
-        return super.deserialize(payload)
+        return super.deserialize(payload);
     }
 
     /**
@@ -125,11 +128,11 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      */
     private static Long parseVersion(String digits) {
         try {
-            return Long.valueOf(digits)
+            return Long.valueOf(digits);
         }
         catch( NumberFormatException ignored ) {
-            log.warn("Version frame digits do not fit a long - no store-written frame can carry them; offending value: ${digits.take(80)}")
-            return null
+            log.warn("Version frame digits do not fit a long - no store-written frame can carry them; offending value: {}", take(digits, 80));
+            return null;
         }
     }
 
@@ -138,14 +141,20 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      * identifier (TSID).
      */
     private V stamp(V value) {
-        return value.withVersion(TsidCreator.getTsid().toLong())
+        return value.withVersion(TsidCreator.getTsid().toLong());
     }
 
     private static String frame(String payload, long version) {
-        if( !payload || payload.charAt(0) != ('{' as char) )
-            throw new IllegalStateException("VersionAware values must serialize to a JSON object - offending payload: ${payload?.take(80)}")
-        final rest = payload.substring(1)
-        return rest == '}' ? '{"@v":' + version + '}' : '{"@v":' + version + ',' + rest
+        if( payload == null || payload.isEmpty() || payload.charAt(0) != '{' )
+            throw new IllegalStateException("VersionAware values must serialize to a JSON object - offending payload: " + take(payload, 80));
+        final String rest = payload.substring(1);
+        return "}".equals(rest) ? "{\"@v\":" + version + "}" : "{\"@v\":" + version + "," + rest;
+    }
+
+    private static String take(String value, int n) {
+        if( value == null )
+            return null;
+        return value.length() <= n ? value : value.substring(0, n);
     }
 
     /**
@@ -172,8 +181,8 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      * @return {@code true} if the value was replaced, {@code false} if the key does not
      *         exist or the entry was written since the version carried by the value
      */
-    boolean replaceIf(String key, V value) {
-        return replaceIf(key, value, getDuration())
+    public boolean replaceIf(String key, V value) {
+        return replaceIf(key, value, getDuration());
     }
 
     /**
@@ -186,16 +195,16 @@ abstract class VersionedStateStore<V extends VersionAware<V>> extends AbstractSt
      * @return {@code true} if the value was replaced, {@code false} if the key does not
      *         exist or the entry was written since the version carried by the value
      */
-    boolean replaceIf(String key, V value, Duration ttl) {
-        final long expected = value.version()
+    public boolean replaceIf(String key, V value, Duration ttl) {
+        final long expected = value.version();
         // a single atomic server-side call: the provider compares the version carried by
         // the stored form's leading frame against the caller's read basis and swaps in
         // the new (framed) value - no read-back, no payload comparison, no second trip
-        final done = versions.replaceIf(key0(key), expected, serialize(value), ttl)
-        if( done && value instanceof RequestIdAware ) {
-            delegate.put(requestId0(((RequestIdAware) value).getRequestId()), key, ttl)
+        final boolean done = versions.replaceIf(key0(key), expected, serialize(value), ttl);
+        if( done && value instanceof RequestIdAware aware ) {
+            delegate.put(requestId0(aware.getRequestId()), key, ttl);
         }
-        return done
+        return done;
     }
 
 }
