@@ -15,16 +15,16 @@
  *
  */
 
-package io.seqera.service.pairing.socket
+package io.seqera.service.pairing.socket;
 
-import com.squareup.moshi.JsonAdapter
-import com.squareup.moshi.adapters.PolymorphicJsonAdapterFactory
-import io.seqera.serde.moshi.MoshiEncodeStrategy
-import io.seqera.service.pairing.socket.msg.PairingHeartbeat
-import io.seqera.service.pairing.socket.msg.PairingMessage
-import io.seqera.service.pairing.socket.msg.PairingResponse
-import io.seqera.service.pairing.socket.msg.ProxyHttpRequest
-import io.seqera.service.pairing.socket.msg.ProxyHttpResponse
+import com.squareup.moshi.JsonAdapter;
+import com.squareup.moshi.adapters.PolymorphicJsonAdapterFactory;
+import io.seqera.serde.moshi.MoshiEncodeStrategy;
+import io.seqera.service.pairing.socket.msg.PairingHeartbeat;
+import io.seqera.service.pairing.socket.msg.PairingMessage;
+import io.seqera.service.pairing.socket.msg.PairingResponse;
+import io.seqera.service.pairing.socket.msg.ProxyHttpRequest;
+import io.seqera.service.pairing.socket.msg.ProxyHttpResponse;
 
 /**
  * Factory class for creating a Moshi-based encoding strategy for polymorphic pairing message types.
@@ -43,18 +43,18 @@ import io.seqera.service.pairing.socket.msg.ProxyHttpResponse
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-class PairingMessageEncodeStrategy {
+public class PairingMessageEncodeStrategy {
 
-    static MoshiEncodeStrategy<PairingMessage> create() {
-        new MoshiEncodeStrategy<PairingMessage>(factory()) {}
+    public static MoshiEncodeStrategy<PairingMessage> create() {
+        return new MoshiEncodeStrategy<PairingMessage>(factory()) {};
     }
 
     private static JsonAdapter.Factory factory() {
-        PolymorphicJsonAdapterFactory.of(PairingMessage.class, "@type")
-                .withSubtype(ProxyHttpRequest.class, ProxyHttpRequest.simpleName)
-                .withSubtype(ProxyHttpResponse.class, ProxyHttpResponse.simpleName)
-                .withSubtype(PairingHeartbeat.class, PairingHeartbeat.simpleName)
-                .withSubtype(PairingResponse.class, PairingResponse.simpleName)
+        return PolymorphicJsonAdapterFactory.of(PairingMessage.class, "@type")
+                .withSubtype(ProxyHttpRequest.class, ProxyHttpRequest.class.getSimpleName())
+                .withSubtype(ProxyHttpResponse.class, ProxyHttpResponse.class.getSimpleName())
+                .withSubtype(PairingHeartbeat.class, PairingHeartbeat.class.getSimpleName())
+                .withSubtype(PairingResponse.class, PairingResponse.class.getSimpleName());
     }
 
 }

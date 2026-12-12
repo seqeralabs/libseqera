@@ -15,11 +15,11 @@
  *
  */
 
-package io.seqera.service.pairing.socket.msg
+package io.seqera.service.pairing.socket.msg;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
-import com.fasterxml.jackson.annotation.JsonSubTypes
-import com.fasterxml.jackson.annotation.JsonTypeInfo
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 /**
  * Define common interface for Wave pairing exchange objects
@@ -29,12 +29,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME)
-@JsonSubTypes([
+@JsonSubTypes({
         @JsonSubTypes.Type(value = ProxyHttpRequest.class, name = "proxy-http-request"),
         @JsonSubTypes.Type(value = ProxyHttpResponse.class, name = "proxy-http-response"),
         @JsonSubTypes.Type(value = PairingResponse.class, name = "pairing-response"),
         @JsonSubTypes.Type(value = PairingHeartbeat.class, name = "pairing-heartbeat")
-])
-interface PairingMessage {
-    String getMsgId()
+})
+public interface PairingMessage {
+    String getMsgId();
 }

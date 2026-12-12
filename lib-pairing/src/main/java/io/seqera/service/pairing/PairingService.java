@@ -15,9 +15,9 @@
  *
  */
 
-package io.seqera.service.pairing
+package io.seqera.service.pairing;
 
-import io.seqera.service.pairing.exchange.PairingResponse
+import io.seqera.service.pairing.exchange.PairingResponse;
 
 /**
  * Provides public key generation for tower credentials integration.
@@ -34,9 +34,9 @@ import io.seqera.service.pairing.exchange.PairingResponse
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface PairingService {
+public interface PairingService {
 
-    public static String TOWER_SERVICE = "tower"
+    String TOWER_SERVICE = "tower";
 
     /**
      * Generates an return a key pair for the provided {@code service} available
@@ -49,7 +49,7 @@ interface PairingService {
      * @param endpoint The endpoint of the service
      * @return {@link PairingResponse} with the generated encoded public key
      */
-    PairingResponse acquirePairingKey(String service, String endpoint)
+    PairingResponse acquirePairingKey(String service, String endpoint);
 
     /**
      * Generates and returns a key pair for the provided {@code service} available
@@ -66,7 +66,7 @@ interface PairingService {
      * @param token The license token presented at pairing time (may be {@code null})
      * @return {@link PairingResponse} with the generated encoded public key
      */
-    PairingResponse acquirePairingKey(String service, String endpoint, String token)
+    PairingResponse acquirePairingKey(String service, String endpoint, String token);
 
     /**
      * Get the {@link PairingRecord} associated with {@code service} and {@code endpoint}
@@ -76,6 +76,6 @@ interface PairingService {
      * @param endpoint The endpoint of the service
      * @return {@link PairingRecord} if it has been generated and not expired, {@code null} otherwise
      */
-    PairingRecord getPairingRecord(String service, String endpoint)
+    PairingRecord getPairingRecord(String service, String endpoint);
 
 }

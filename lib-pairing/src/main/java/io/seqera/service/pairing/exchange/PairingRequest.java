@@ -15,12 +15,11 @@
  *
  */
 
-package io.seqera.service.pairing.exchange
+package io.seqera.service.pairing.exchange;
 
-import groovy.transform.CompileStatic
-import io.micronaut.core.annotation.Introspected
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
+import io.micronaut.core.annotation.Introspected;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Model the request for a remote service instance to register
@@ -28,20 +27,42 @@ import jakarta.validation.constraints.NotNull
  *
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-@CompileStatic
 @Introspected
-class PairingRequest {
+public class PairingRequest {
 
     @NotBlank
     @NotNull
-    String service
+    private String service;
 
     @NotBlank
     @NotNull
-    String endpoint
+    private String endpoint;
 
-    PairingRequest(String service=null, String endpoint=null) {
-        this.service = service
-        this.endpoint = endpoint
+    public PairingRequest() {
+    }
+
+    public PairingRequest(String service) {
+        this.service = service;
+    }
+
+    public PairingRequest(String service, String endpoint) {
+        this.service = service;
+        this.endpoint = endpoint;
+    }
+
+    public String getService() {
+        return service;
+    }
+
+    public void setService(String service) {
+        this.service = service;
+    }
+
+    public String getEndpoint() {
+        return endpoint;
+    }
+
+    public void setEndpoint(String endpoint) {
+        this.endpoint = endpoint;
     }
 }
