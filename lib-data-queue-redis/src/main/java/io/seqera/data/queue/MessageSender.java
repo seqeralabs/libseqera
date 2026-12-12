@@ -15,7 +15,7 @@
  *
  */
 
-package io.seqera.data.queue
+package io.seqera.data.queue;
 /**
  * Interface for sending messages to connected clients or endpoints.
  * 
@@ -47,7 +47,7 @@ package io.seqera.data.queue
  * @since 1.0
  * @see AbstractMessageQueue
  */
-interface MessageSender<M> {
+public interface MessageSender<M> {
 
     /**
      * Sends a message to the connected endpoint or client.
@@ -75,6 +75,6 @@ interface MessageSender<M> {
      * @throws IllegalArgumentException if the message format is invalid
      * @throws IllegalStateException if the sender is not in a valid state for sending
      */
-    void send(M message)
+    void send(M message);
 
 }

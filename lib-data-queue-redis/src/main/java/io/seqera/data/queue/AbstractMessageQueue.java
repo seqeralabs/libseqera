@@ -15,22 +15,25 @@
  *
  */
 
-package io.seqera.data.queue
+package io.seqera.data.queue;
 
-import java.time.Duration
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import com.github.benmanes.caffeine.cache.Cache
-import com.github.benmanes.caffeine.cache.Caffeine
-import groovy.transform.CompileStatic
-import groovy.util.logging.Slf4j
-import io.micronaut.websocket.exceptions.WebSocketSessionException
-import io.seqera.serde.encode.StringEncodingStrategy
-import io.seqera.util.retry.ExponentialAttempt
-import jakarta.annotation.PostConstruct
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import io.micronaut.websocket.exceptions.WebSocketSessionException;
+import io.seqera.serde.encode.StringEncodingStrategy;
+import io.seqera.util.retry.ExponentialAttempt;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Abstract base implementation of a distributed message queue that supports client registration
  * and automatic message dispatch to connected WebSocket clients.
@@ -87,41 +90,41 @@ import jakarta.annotation.PostConstruct
  * @see MessageQueue
  * @see MessageSender
  */
-@Slf4j
-@CompileStatic
-abstract class AbstractMessageQueue<M> implements Runnable {
+public abstract class AbstractMessageQueue<M> implements Runnable {
 
-    final private static AtomicInteger count = new AtomicInteger()
+    private static final Logger log = LoggerFactory.getLogger(AbstractMessageQueue.class);
 
-    final private MessageQueue<String> broker
+    private static final AtomicInteger count = new AtomicInteger();
 
-    final private StringEncodingStrategy<M> encoder
+    private final MessageQueue<String> broker;
 
-    final private ExponentialAttempt attempt = new ExponentialAttempt()
+    private final StringEncodingStrategy<M> encoder;
 
-    final private Thread thread
+    private final ExponentialAttempt attempt = new ExponentialAttempt();
 
-    final private ConcurrentHashMap<String,MessageSender<String>> clients = new ConcurrentHashMap<>()
+    private final Thread thread;
 
-    final private String name0
+    private final ConcurrentHashMap<String, MessageSender<String>> clients = new ConcurrentHashMap<>();
 
-    final private Cache<String,Boolean> closedClients
+    private final String name0;
 
-    AbstractMessageQueue(MessageQueue<String> broker, ExecutorService ioExecutor) {
-        this.encoder = createEncodingStrategy()
-        this.broker = broker
-        this.closedClients = createCache(ioExecutor)
-        this.name0 = name() + '-thread-' + count.getAndIncrement()
-        this.thread = new Thread(this, name0)
-        this.thread.setDaemon(true)
+    private final Cache<String, Boolean> closedClients;
+
+    public AbstractMessageQueue(MessageQueue<String> broker, ExecutorService ioExecutor) {
+        this.encoder = createEncodingStrategy();
+        this.broker = broker;
+        this.closedClients = createCache(ioExecutor);
+        this.name0 = name() + "-thread-" + count.getAndIncrement();
+        this.thread = new Thread(this, name0);
+        this.thread.setDaemon(true);
     }
 
-    private Cache<String,Boolean> createCache(ExecutorService ioExecutor) {
-        Caffeine
+    private Cache<String, Boolean> createCache(ExecutorService ioExecutor) {
+        return Caffeine
                 .newBuilder()
                 .executor(ioExecutor)
                 .expireAfterWrite(10, TimeUnit.MINUTES)
-                .build()
+                .build();
     }
 
     /**
@@ -134,7 +137,7 @@ abstract class AbstractMessageQueue<M> implements Runnable {
      * @return a new instance of the encoding strategy; must not be null
      * @see StringEncodingStrategy
      */
-    abstract protected StringEncodingStrategy<M> createEncodingStrategy()
+    protected abstract StringEncodingStrategy<M> createEncodingStrategy();
 
     /**
      * Start the listener thread after the class creation, to avoid race-condition accessing attributes
@@ -146,28 +149,28 @@ abstract class AbstractMessageQueue<M> implements Runnable {
      */
     @PostConstruct
     protected AbstractMessageQueue<M> start() {
-        thread.start()
-        return this
+        thread.start();
+        return this;
     }
 
-    protected abstract String name()
+    protected abstract String name();
 
-    protected abstract Duration pollInterval()
+    protected abstract Duration pollInterval();
 
-    protected abstract String prefix()
+    protected abstract String prefix();
 
     protected String targetKey(String k) {
-        return prefix() + k
+        return prefix() + k;
     }
 
     protected String clientKey(String target, String clientId) {
-        return targetKey(target) + ":client=$clientId/queue"
+        return targetKey(target) + ":client=" + clientId + "/queue";
     }
 
     protected String targetFromClientKey(String clientKey) {
-        final p = clientKey.indexOf(':client=')
-        if( p==-1 ) throw new IllegalArgumentException("Invalid client key: '$clientKey'")
-        return clientKey.substring(0,p)
+        final int p = clientKey.indexOf(":client=");
+        if( p==-1 ) throw new IllegalArgumentException("Invalid client key: '" + clientKey + "'");
+        return clientKey.substring(0, p);
     }
 
     /**
@@ -183,15 +186,15 @@ abstract class AbstractMessageQueue<M> implements Runnable {
      * @param target the name of the target queue; must not be null or empty
      * @param message the message to be queued for delivery; may be null depending on encoding strategy
      */
-    void offer(String target, M message) {
+    public void offer(String target, M message) {
         // serialise the message to a string
-        final serialized = encoder.encode(message)
+        final String serialized = encoder.encode(message);
         // add the message the target queue
         // NOTE: all clients connecting from the same endpoint
         // will use the *same* target queue name
         // Any register sender having matching target key
         // will be able to take and send the message
-        broker.offer(targetKey(target), serialized)
+        broker.offer(targetKey(target), serialized);
     }
 
     /**
@@ -214,14 +217,8 @@ abstract class AbstractMessageQueue<M> implements Runnable {
      * @param sender the message sender that will handle delivery to this client; must not be null
      * @see #unregisterClient(String, String)
      */
-    void registerClient(String target, String clientId, MessageSender<M> sender) {
-        clients.put(clientKey(target,clientId), new MessageSender<String>() {
-            @Override
-            void send(String message) {
-                final decodeMessage = encoder.decode(message)
-                sender.send(decodeMessage)
-            }
-        })
+    public void registerClient(String target, String clientId, MessageSender<M> sender) {
+        clients.put(clientKey(target, clientId), message -> sender.send(encoder.decode(message)));
     }
 
     /**
@@ -241,74 +238,107 @@ abstract class AbstractMessageQueue<M> implements Runnable {
      *                 must not be null or empty
      * @see #registerClient(String, String, MessageSender)
      */
-    void unregisterClient(String target, String clientId) {
-        clients.remove(clientKey(target,clientId))
+    public void unregisterClient(String target, String clientId) {
+        clients.remove(clientKey(target, clientId));
     }
 
     @Override
-    void run() {
-        final clientsCache = closedClients
+    public void run() {
+        final Cache<String, Boolean> clientsCache = closedClients;
         while( !thread.isInterrupted() ) {
             try {
-                int sent=0
-                final clients = new HashMap<String,MessageSender<String>>(this.clients)
-                for( Map.Entry<String,MessageSender<String>> entry : clients ) {
-                    // ignore clients marked as closed
-                    if( clientsCache.getIfPresent(entry.key))
-                        continue
-                    // infer the target queue from the client key
-                    final target = targetFromClientKey(entry.key)
-                    // poll for a message from the queue
-                    final value = broker.poll(target)
-                    // if there's a message try to send it
-                    if( value != null ) {
-                        try {
-                            entry.value.send(value)
-                            sent++
-                        }
-                        catch (WebSocketSessionException e) {
-                            // the payload is opaque here and may carry credentials - log its size, never its content
-                            log.warn "Unable to send message to ${target} (${value.length()} chars) - cause: ${e.message}"
-                            // it could not manage to send the event
-                            // offer back the value to be processed again
-                            broker.offer(target, value)
-                            if( e.message?.contains('close') ) {
-                                clientsCache.put(entry.key, true)
-                            }
-                        }
-                    }
-                }
+                final int sent = dispatch(clientsCache);
                 // reset the attempt count because no error has been thrown
-                attempt.reset()
+                attempt.reset();
                 // if no message was sent, sleep for a while before retrying
                 if( sent==0 ) {
-                    sleep(pollInterval().toMillis())
+                    Thread.sleep(pollInterval().toMillis());
                 }
             }
             catch (InterruptedException e) {
-                log.debug "Interrupting spooler thread for queue ${name0}"
-                Thread.currentThread().interrupt()
-                break
+                log.debug("Interrupting spooler thread for queue {}", name0);
+                Thread.currentThread().interrupt();
+                break;
             }
             catch (Throwable e) {
-                final d0 = attempt.delay()
-                log.error("Unexpected error on queue ${name0} (await: ${d0}) - cause: ${e.message}", e)
-                sleep(d0.toMillis())
+                final Duration d0 = attempt.delay();
+                log.error("Unexpected error on queue {} (await: {}) - cause: {}", name0, d0, e.getMessage(), e);
+                if( !pause(d0) )
+                    break;
             }
         }
     }
 
-    void close() {
-        if( !thread )
-            return
+    /**
+     * Poll one message for each registered, not closed, client and try to send it.
+     *
+     * @param clientsCache The cache of clients marked as closed
+     * @return The number of messages sent
+     */
+    private int dispatch(Cache<String, Boolean> clientsCache) {
+        int sent = 0;
+        final Map<String, MessageSender<String>> snapshot = new HashMap<>(this.clients);
+        for( Map.Entry<String, MessageSender<String>> entry : snapshot.entrySet() ) {
+            // ignore clients marked as closed
+            if( clientsCache.getIfPresent(entry.getKey()) != null )
+                continue;
+            // infer the target queue from the client key
+            final String target = targetFromClientKey(entry.getKey());
+            // poll for a message from the queue
+            final String value = broker.poll(target);
+            // if there's a message try to send it
+            if( value != null && send(clientsCache, entry, target, value) )
+                sent++;
+        }
+        return sent;
+    }
+
+    private boolean send(Cache<String, Boolean> clientsCache, Map.Entry<String, MessageSender<String>> entry, String target, String value) {
+        try {
+            entry.getValue().send(value);
+            return true;
+        }
+        catch (WebSocketSessionException e) {
+            // the payload is opaque here and may carry credentials - log its size, never its content
+            log.warn("Unable to send message to {} ({} chars) - cause: {}", target, value.length(), e.getMessage());
+            // it could not manage to send the event
+            // offer back the value to be processed again
+            broker.offer(target, value);
+            if( e.getMessage() != null && e.getMessage().contains("close") ) {
+                clientsCache.put(entry.getKey(), true);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Sleep after an unexpected error.
+     *
+     * @return {@code false} if the thread was interrupted while waiting
+     */
+    private boolean pause(Duration delay) {
+        try {
+            Thread.sleep(delay.toMillis());
+            return true;
+        }
+        catch (InterruptedException e) {
+            log.debug("Interrupting spooler thread for queue {}", name0);
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    public void close() {
+        if( thread==null )
+            return;
         // interrupt the thread
-        thread.interrupt()
+        thread.interrupt();
         // wait for the termination
         try {
-            thread.join(1_000)
+            thread.join(1_000);
         }
         catch (Exception e) {
-            log.debug "Unexpected error while terminating ${name0} - cause: ${e.message}"
+            log.debug("Unexpected error while terminating {} - cause: {}", name0, e.getMessage());
         }
     }
 }
