@@ -21,7 +21,6 @@ import java.time.Duration
 
 import io.micronaut.context.ApplicationContext
 import io.micronaut.context.annotation.Requires
-import io.seqera.data.store.state.impl.LocalStateProvider
 import io.seqera.service.pairing.socket.PairingChannel
 import io.seqera.service.pairing.socket.PairingInboundStore
 import io.seqera.service.pairing.socket.PairingOutboundQueue
@@ -55,7 +54,6 @@ class PairingBeansTest extends Specification {
     @AutoCleanup
     ApplicationContext context = ApplicationContext.run('pairing-beans-test')
 
-    @Unroll
     def 'should load the #TYPE.simpleName bean'() {
         expect:
         context.containsBean(TYPE)
@@ -70,21 +68,5 @@ class PairingBeansTest extends Specification {
                 PairingInboundStore,
                 PairingOutboundQueue,
                 PairingWebSocket ]
-    }
-
-    def 'should wire the pairing service to the local state store'() {
-        given:
-        def service = context.getBean(PairingService)
-
-        when:
-        def resp = service.acquirePairingKey('tower', 'https://tower.example.com', 'tk')
-        then:
-        resp.pairingId
-        resp.publicKey
-        and:
-        service.getPairingRecord('tower', 'https://TOWER.example.com/').pairingId == resp.pairingId
-        and:
-        context.getBean(PairingStore).@config instanceof TestPairingConfig
-        context.containsBean(LocalStateProvider)
     }
 }

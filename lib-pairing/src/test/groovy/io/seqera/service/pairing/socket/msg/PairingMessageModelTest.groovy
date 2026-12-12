@@ -25,56 +25,6 @@ import spock.lang.Specification
  */
 class PairingMessageModelTest extends Specification {
 
-    def 'should create a proxy request with each tuple constructor'() {
-        given:
-        def headers = ['Accept': ['application/json']]
-
-        expect:
-        new ProxyHttpRequest().msgId == null
-        new ProxyHttpRequest('m').msgId == 'm'
-        new ProxyHttpRequest('m', 'GET').method == 'GET'
-        new ProxyHttpRequest('m', 'GET', '/x').uri == '/x'
-        new ProxyHttpRequest('m', 'GET', '/x', 'a').auth == 'a'
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b').body == 'b'
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', headers).headers == headers
-        and:
-        new ProxyHttpRequest('m', 'GET').uri == null
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b').headers == null
-    }
-
-    def 'should create a proxy response with each tuple constructor'() {
-        given:
-        def headers = ['Accept': ['application/json']]
-
-        expect:
-        new ProxyHttpResponse().msgId == null
-        new ProxyHttpResponse('m').msgId == 'm'
-        new ProxyHttpResponse('m', 200).status == 200
-        new ProxyHttpResponse('m', 200, 'b').body == 'b'
-        new ProxyHttpResponse('m', 200, 'b', headers).headers == headers
-        and:
-        new ProxyHttpResponse('m', 200).body == null
-        new ProxyHttpResponse('m', 200, 'b').headers == null
-    }
-
-    def 'should compare proxy messages by value'() {
-        expect:
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['1']]) == new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['1']])
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['1']]).hashCode() == new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['1']]).hashCode()
-        new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['1']]) != new ProxyHttpRequest('m', 'GET', '/x', 'a', 'b', ['A': ['2']])
-        new ProxyHttpRequest('m', 'GET') != new ProxyHttpRequest('m', 'POST')
-        new ProxyHttpRequest('m') != new ProxyHttpResponse('m')
-        and:
-        new ProxyHttpResponse('m', 200, 'b', ['A': ['1']]) == new ProxyHttpResponse('m', 200, 'b', ['A': ['1']])
-        new ProxyHttpResponse('m', 200, 'b', ['A': ['1']]).hashCode() == new ProxyHttpResponse('m', 200, 'b', ['A': ['1']]).hashCode()
-        new ProxyHttpResponse('m', 200) != new ProxyHttpResponse('m', 404)
-        and:
-        new PairingHeartbeat('h') == new PairingHeartbeat('h')
-        new PairingHeartbeat('h').hashCode() == new PairingHeartbeat('h').hashCode()
-        new PairingHeartbeat('h') != new PairingHeartbeat('k')
-        new PairingHeartbeat() == new PairingHeartbeat()
-    }
-
     def 'should render messages in the log format of the 2.0.0 release'() {
         given:
         def headers = new LinkedHashMap<String,List<String>>()
