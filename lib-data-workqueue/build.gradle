@@ -31,7 +31,7 @@ dependencies {
     implementation project(':lib-retry')
     implementation project(':lib-activator')
 
-    implementation "ch.qos.logback:logback-classic:1.5.25"
+    implementation "ch.qos.logback:logback-classic:1.5.34"
     implementation "io.micronaut:micronaut-runtime:${micronautCoreVersion}"
 
     // Optional Micrometer instrumentation. Consumers that pass a non-null
