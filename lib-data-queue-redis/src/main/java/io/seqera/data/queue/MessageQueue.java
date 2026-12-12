@@ -15,11 +15,10 @@
  *
  */
 
-package io.seqera.data.queue
+package io.seqera.data.queue;
 
-import java.time.Duration
+import java.time.Duration;
 
-import groovy.transform.CompileStatic
 /**
  * Interface for a distributed message queue modeled as a blocking queue with FIFO semantics.
  * 
@@ -71,8 +70,7 @@ import groovy.transform.CompileStatic
  * @since 1.0
  * @see AbstractMessageQueue
  */
-@CompileStatic
-interface MessageQueue<M> {
+public interface MessageQueue<M> {
 
     /**
      * Inserts the specified message at the tail of the named queue.
@@ -84,7 +82,7 @@ interface MessageQueue<M> {
      * @param target the unique identifier for the target queue; must not be null or empty
      * @param value the message to be added to the queue; it must be not null
      */
-    void offer(String target, M value)
+    void offer(String target, M value);
 
     /**
      * Retrieves and removes the head message from the named queue, returning immediately.
@@ -100,7 +98,7 @@ interface MessageQueue<M> {
      * @return the head message from the queue, or {@code null} if the queue is empty
      * @throws IllegalArgumentException if the target is null or empty
      */
-    M poll(String target)
+    M poll(String target);
 
     /**
      * Retrieves and removes the head message from the named queue, waiting up to the 
@@ -123,7 +121,7 @@ interface MessageQueue<M> {
      * @return the head message from the queue, or {@code null} if no message becomes 
      *         available within the timeout period
      */
-    M poll(String target, Duration timeout)
+    M poll(String target, Duration timeout);
 
     /**
      * Returns the approximate number of messages currently in the named queue.
@@ -138,9 +136,5 @@ interface MessageQueue<M> {
      * @param target the unique identifier for the target queue; must not be null or empty
      * @return the approximate number of messages in the queue; never negative
      */
-    int length(String target)
+    int length(String target);
 }
-
-
-
-
