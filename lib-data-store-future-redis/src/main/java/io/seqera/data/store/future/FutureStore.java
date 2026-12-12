@@ -15,32 +15,32 @@
  *
  */
 
-package io.seqera.data.store.future
+package io.seqera.data.store.future;
 
-import java.time.Duration
+import java.util.concurrent.CompletableFuture;
+
 /**
- * Define the interface for a future distributed hash
- *
+ * Implements a {@link FutureStore} that allow handling {@link CompletableFuture} objects
+ * in a distributed environment.
+ * 
  * @author Paolo Di Tommaso <paolo.ditommaso@gmail.com>
  */
-interface FutureHash<V> {
+public interface FutureStore<K,V> {
 
     /**
-     * Add a value in the distributed "queue". The value is evicted after
-     * the specified expired duration
+     * Create a {@link CompletableFuture} object
      *
-     * @param key The key associated with the provided value
-     * @param value The value to be stored.
-     * @param expiration The amount of time after which the value is evicted
+     * @param key The unique id associated with the future object
+     * @return A {@link CompletableFuture} object holding the future result
      */
-    void put(String key, V value, Duration expiration)
+    CompletableFuture<V> create(K key);
 
     /**
-     * Get the value with the specified key
+     * Complete the {@link CompletableFuture} object with the specified key
      *
-     * @param key The key of the value to be taken
-     * @return The value associated with the specified key or {@code null} otherwise
+     * @param key The unique key of the future to complete
+     * @param value The value to used to complete the future
      */
-    V take(String key)
+    void complete(K key, V value);
 
 }

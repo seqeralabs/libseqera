@@ -1,5 +1,10 @@
 # lib-data-store-future-redis changelog
 
+2.0.1
+- Rewritten in Java: no longer declares a runtime dependency on Groovy, so Groovy 4 and Groovy 5
+  consumers can both use it. No API change. A polling thread that is interrupted now ends the
+  future with the InterruptedException instead of ignoring the interrupt
+
 2.0.0
 - Built against Micronaut 5 (platform 5.2.8, core 5.2.25) and Groovy 5.0.8, targeting Java 25:
   requires a Micronaut 5 application. Micronaut 4 / Groovy 4 consumers stay on 1.x
