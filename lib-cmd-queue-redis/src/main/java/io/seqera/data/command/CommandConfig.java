@@ -62,10 +62,10 @@ public interface CommandConfig {
     }
 
     /**
-     * TTL of a command state once the command has finished (SUCCEEDED, FAILED or CANCELLED),
-     * replacing {@link #stateTtl()} at the write that makes it terminal. Nothing in the queue
-     * reads a finished state except a redelivery, which only acknowledges it, so this bounds
-     * how long finished commands stay available for inspection. Defaults to {@link #stateTtl()}.
+     * TTL of a terminal command state (SUCCEEDED, FAILED or CANCELLED), replacing
+     * {@link #stateTtl()} at the write that makes it terminal. Nothing in the queue reads a
+     * terminal state except a redelivery, which only acknowledges it, so this bounds how long
+     * terminal commands stay available for inspection. Defaults to {@link #stateTtl()}.
      */
     default Duration terminalStateTtl() {
         return stateTtl();

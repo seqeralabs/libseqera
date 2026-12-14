@@ -253,24 +253,4 @@ class CommandStateSerializationTest extends Specification {
         and: 'decoding yields version 0 until the store injects the frame version'
         encoder.decode(json).version() == 0
     }
-
-    def 'a finished state should drop its params and survive a round trip'() {
-        given:
-        def encoder = new JacksonEncodingStrategy<CommandState>() {}
-        def live = CommandState.create('cmd-1', 'create-job', new CreateJobParams('alpine', 'echo', 1, 512)).toProcessing()
-
-        expect: 'a live state keeps the params its handler needs'
-        live.params() == new CreateJobParams('alpine', 'echo', 1, 512)
-        and: 'every terminal transition drops them'
-        FINISH(live).params() == null
-        encoder.decode(encoder.encode(FINISH(live))).params() == null
-        encoder.decode(encoder.encode(FINISH(live))).status() == STATUS
-
-        where:
-        STATUS                    | FINISH
-        CommandStatus.SUCCEEDED   | { CommandState s -> s.completed('ok') }
-        CommandStatus.FAILED      | { CommandState s -> s.failed('boom') }
-        CommandStatus.CANCELLED   | { CommandState s -> s.cancelled() }
-    }
-
 }

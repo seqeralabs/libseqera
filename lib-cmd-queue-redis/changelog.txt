@@ -2,12 +2,8 @@
 
 2.1.0
 - New `CommandConfig.terminalStateTtl()`: the TTL a command state gets at the write that makes it
-  SUCCEEDED, FAILED or CANCELLED. Defaults to `stateTtl()`, so a consumer that does not set it keeps
-  today's behaviour. A live state keeps `stateTtl()`
-- A finished command state no longer keeps its `params`: `completed()`, `failed()` and `cancelled()`
-  set them to `null`. Only a live command is dispatched to its handler, so nothing in the queue reads
-  them; a finished state shrinks to its status, result, error and timestamps. `getState()` callers
-  that read the params of a finished command get `null`
+  terminal (SUCCEEDED, FAILED or CANCELLED). Defaults to `stateTtl()`, so a consumer that does not set
+  it keeps today's behaviour. A live state keeps `stateTtl()`
 
 2.0.1
 - No longer declares a runtime dependency on Groovy (the module is pure Java; Groovy is only used by its
