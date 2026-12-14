@@ -32,7 +32,7 @@ dependencies {
     implementation 'redis.clients:jedis:5.1.4'
     implementation 'org.luaj:luaj-jse:3.0.1'
     implementation 'com.github.f4b6a3:tsid-creator:5.2.6'
-    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
 
     // Micronaut dependencies
     implementation "io.micronaut:micronaut-inject:${micronautCoreVersion}"
