@@ -62,6 +62,16 @@ public interface CommandConfig {
     }
 
     /**
+     * TTL of a command state once the command has finished (SUCCEEDED, FAILED or CANCELLED),
+     * replacing {@link #stateTtl()} at the write that makes it terminal. Nothing in the queue
+     * reads a finished state except a redelivery, which only acknowledges it, so this bounds
+     * how long finished commands stay available for inspection. Defaults to {@link #stateTtl()}.
+     */
+    default Duration terminalStateTtl() {
+        return stateTtl();
+    }
+
+    /**
      * Bound on the compare-and-swap retry loop of a command state transition. A miss
      * means another writer transitioned the state between the read and the write; the
      * loop re-reads and re-applies, converging in one or two rounds under real

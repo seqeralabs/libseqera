@@ -46,7 +46,9 @@ import io.seqera.data.store.state.VersionAware;
  * @param id command id
  * @param type command type discriminator
  * @param status current lifecycle status
- * @param params command parameters (polymorphic, type preserved via {@code @JsonTypeInfo})
+ * @param params command parameters (polymorphic, type preserved via {@code @JsonTypeInfo});
+ *        {@code null} once the command is terminal: only a live command is dispatched to its
+ *        handler, and dropping them keeps a finished state small while it awaits expiry
  * @param result terminal result payload, if any (polymorphic)
  * @param error message of the most recent error, transient or terminal (nullable); terminal only
  *        when {@code status == FAILED}
@@ -64,7 +66,7 @@ public record CommandState(
         String type,
         CommandStatus status,
         @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
-        Object params,
+        @Nullable Object params,
         @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
         @Nullable Object result,
         @Nullable String error,
@@ -100,34 +102,34 @@ public record CommandState(
     }
 
     /**
-     * Transition to SUCCEEDED status with result.
+     * Transition to SUCCEEDED status with result, dropping the params.
      */
     public CommandState completed(Object result) {
         final Instant now = Instant.now();
         return new CommandState(
-                id, type, CommandStatus.SUCCEEDED, params,
+                id, type, CommandStatus.SUCCEEDED, null,
                 result, null, 0, createdAt, startedAt, now, now, version
         );
     }
 
     /**
-     * Transition to FAILED status with error.
+     * Transition to FAILED status with error, dropping the params.
      */
     public CommandState failed(String error) {
         final Instant now = Instant.now();
         return new CommandState(
-                id, type, CommandStatus.FAILED, params,
+                id, type, CommandStatus.FAILED, null,
                 null, error, errorsCount, createdAt, startedAt, now, now, version
         );
     }
 
     /**
-     * Transition to CANCELLED status.
+     * Transition to CANCELLED status, dropping the params.
      */
     public CommandState cancelled() {
         final Instant now = Instant.now();
         return new CommandState(
-                id, type, CommandStatus.CANCELLED, params,
+                id, type, CommandStatus.CANCELLED, null,
                 null, null, 0, createdAt, startedAt, now, now, version
         );
     }

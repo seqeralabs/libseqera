@@ -47,12 +47,16 @@ public class CommandStateStoreImpl extends VersionedStateStore<CommandState> imp
 
     private final Duration ttl;
 
+    /** TTL written with a terminal state — see {@link CommandConfig#terminalStateTtl()}. */
+    private final Duration terminalTtl;
+
     /** Bound on the compare-and-swap retry loop in {@link #update} — see {@link CommandConfig#stateUpdateAttempts()}. */
     private final int updateAttempts;
 
     public CommandStateStoreImpl(StateProvider<String, String> provider, StringEncodingStrategy<CommandState> encodingStrategy, CommandConfig config) {
         super(provider, encodingStrategy);
         this.ttl = config.stateTtl();
+        this.terminalTtl = config.terminalStateTtl();
         this.updateAttempts = config.stateUpdateAttempts();
         // Fail fast: a non-positive bound would make every update() a silent no-op refusal
         if (updateAttempts <= 0) {
@@ -88,7 +92,8 @@ public class CommandStateStoreImpl extends VersionedStateStore<CommandState> imp
      * re-applies, so mere contention is absorbed internally and never surfaced. A {@code false}
      * return means the command is terminal or missing — plus the theoretical exhaustion of the
      * retry bound, which callers already treat as "retry via redelivery". The entry TTL is
-     * refreshed on every write, matching {@code put()}.
+     * refreshed on every write, matching {@code put()}: {@link CommandConfig#stateTtl()} while
+     * the command is live, {@link CommandConfig#terminalStateTtl()} once the write finishes it.
      */
     @Override
     public boolean update(String commandId, UnaryOperator<CommandState> mutator) {
@@ -102,13 +107,17 @@ public class CommandStateStoreImpl extends VersionedStateStore<CommandState> imp
                 return true;    // no-op mutator: stay write-free
             }
             // the witness is this loop's own read, whatever the mutator did to the version
-            if (replaceIf(commandId, next.withVersion(current.version()), ttl)) {
+            if (replaceIf(commandId, next.withVersion(current.version()), ttlOf(next))) {
                 return true;
             }
             // CAS miss: another writer transitioned the state — re-read and re-apply
         }
         log.warn("Command state write did not converge - id={}", commandId);
         return false;
+    }
+
+    private Duration ttlOf(CommandState state) {
+        return state.status().isTerminal() ? terminalTtl : ttl;
     }
 
 }
