@@ -17,6 +17,7 @@
 
 package io.seqera.data.command.store
 
+import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -160,6 +161,31 @@ class CommandStateStoreRedisTest extends Specification implements RedisTestConta
             startedAt() != null
             error() == 'from-b'
         }
+    }
+
+    def 'a finished command should expire after the terminal TTL while a live one keeps the state TTL'() {
+        given: 'a store keeping live states 1h and finished states 1s'
+        def config = new CommandConfig() {
+            @Override
+            Duration stateTtl() { Duration.ofHours(1) }
+            @Override
+            Duration terminalStateTtl() { Duration.ofSeconds(1) }
+        }
+        def store = new CommandStateStoreImpl(redisProvider(), new JacksonEncodingStrategy<CommandState>() {}, config)
+        and:
+        def live = CommandState.create(TsidCreator.getTsid().toLowerCase(), 'test', null)
+        def done = CommandState.create(TsidCreator.getTsid().toLowerCase(), 'test', null)
+        store.save(live)
+        store.save(done)
+
+        when: 'one command moves to PROCESSING and the other finishes'
+        store.update(live.id(), CommandState::toProcessing)
+        store.update(done.id(), { CommandState s -> s.completed('ok') } as UnaryOperator)
+        sleep(2_500)
+
+        then: 'only the finished state is gone'
+        store.findById(done.id()).isEmpty()
+        store.findById(live.id()).isPresent()
     }
 
 }

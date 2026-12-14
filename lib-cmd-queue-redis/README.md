@@ -35,7 +35,7 @@
 
 ```gradle
 dependencies {
-    implementation 'io.seqera:lib-cmd-queue-redis:2.0.1'
+    implementation 'io.seqera:lib-cmd-queue-redis:2.1.0'
 }
 ```
 
