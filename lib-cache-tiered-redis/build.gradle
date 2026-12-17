@@ -37,7 +37,7 @@ dependencies {
     implementation project(':lib-activator')
 
     // Annotations
-    compileOnly 'org.jetbrains:annotations:24.0.1'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
 
     // Test dependencies
     testImplementation project(':lib-serde-moshi')
