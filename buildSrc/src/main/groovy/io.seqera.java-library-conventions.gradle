@@ -68,7 +68,7 @@ dependencies {
     testImplementation "org.apache.groovy:groovy-nio:${groovyVersion}"
     testImplementation "org.apache.groovy:groovy-test:${groovyVersion}"
     testImplementation "net.bytebuddy:byte-buddy:1.18.17"
-    testImplementation "org.objenesis:objenesis:3.4"
+    testImplementation "org.objenesis:objenesis:3.6"
     testImplementation "org.spockframework:spock-core:${spockVersion}"
     testImplementation "org.spockframework:spock-junit4:${spockVersion}"
     // Gradle 9 no longer puts the JUnit Platform launcher on the test runtime classpath;

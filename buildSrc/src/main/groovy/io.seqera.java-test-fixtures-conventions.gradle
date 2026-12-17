@@ -61,7 +61,7 @@ dependencies {
     testFixturesImplementation "org.apache.groovy:groovy-nio:${groovyVersion}"
     testFixturesImplementation "org.apache.groovy:groovy-test:${groovyVersion}"
     testFixturesImplementation "net.bytebuddy:byte-buddy:1.18.17"
-    testFixturesImplementation "org.objenesis:objenesis:3.4"
+    testFixturesImplementation "org.objenesis:objenesis:3.6"
     testFixturesImplementation "org.spockframework:spock-core:${spockVersion}"
     testFixturesImplementation "org.spockframework:spock-junit4:${spockVersion}"
 }
