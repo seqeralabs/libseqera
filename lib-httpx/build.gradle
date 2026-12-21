@@ -27,7 +27,7 @@ dependencies {
     api project(':lib-util-net')
     implementation 'com.google.code.gson:gson:2.10.1'
 
-    testImplementation 'org.wiremock:wiremock-standalone:3.13.2'
+    testImplementation 'org.wiremock:wiremock-standalone:3.13.3'
 }
 
 test {
